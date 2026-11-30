@@ -1,0 +1,22 @@
+<?php
+$layout = 'admin'; $page_title = 'Payment Management'; $cu = current_user();
+if (is_post()) {
+    $new = array('verify' => 'verified', 'reject' => 'rejected', 'refund' => 'refunded');
+    $act = post('action');
+    if (isset($new[$act])) { list($ok, $msg) = payment_set_status((int)post('id'), $new[$act], $cu['id'], post('note')); flash($ok ? 'success' : 'danger', $msg); }
+    redirect('admin/payments' . (get('booking') ? '?booking=' . (int)get('booking') : ''));
+}
+$st = get('status'); $bk = (int)get('booking');
+$sql = 'SELECT p.*, k.booking_ref, k.total_amount, k.confirmed_amount, u.full_name FROM payments p JOIN bookings k ON k.id=p.booking_id JOIN users u ON u.id=p.user_id WHERE 1=1'; $t = ''; $pr = array();
+if (in_array($st, array('pending', 'verified', 'rejected', 'refunded'))) { $sql .= ' AND p.status=?'; $t .= 's'; $pr[] = $st; }
+if ($bk) { $sql .= ' AND p.booking_id=?'; $t .= 'i'; $pr[] = $bk; }
+$rows = db_all($sql . ' ORDER BY (p.status=\'pending\') DESC, p.id DESC LIMIT 300', $t, $pr);
+$outstanding = db_all("SELECT k.id, k.booking_ref, k.total_amount, k.confirmed_amount, u.full_name, k.status, (SELECT COALESCE(SUM(amount),0) FROM payments p WHERE p.booking_id=k.id AND p.status='verified') AS paid FROM bookings k JOIN users u ON u.id=k.user_id WHERE k.status IN ('pending','confirmed') ORDER BY k.event_date LIMIT 100");
+include APP_PATH . '/includes/header.php'; ?>
+<div class="mb-3 btn-group btn-group-sm"><a class="btn btn-outline-royal<?= $st === '' ? ' active' : '' ?>" href="<?= e(url('admin/payments')) ?>">All</a><?php foreach (array('pending', 'verified', 'rejected', 'refunded') as $s) echo '<a class="btn btn-outline-royal' . ($st === $s ? ' active' : '') . '" href="' . e(url('admin/payments?status=' . $s)) . '">' . ucfirst($s) . '</a>'; ?></div>
+<div class="card mb-4"><div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>ID</th><th>Booking</th><th>Customer</th><th>Amount</th><th>Method</th><th>Reference</th><th>Receipt</th><th>Date</th><th>Status</th><th>Action</th></tr></thead><tbody>
+<?php foreach ($rows as $r): ?><tr><td>#<?= (int)$r['id'] ?></td><td><a href="<?= e(url('admin/booking?id=' . (int)$r['booking_id'])) ?>"><?= e($r['booking_ref']) ?></a></td><td><?= e($r['full_name']) ?></td><td><?= money($r['amount']) ?></td><td><?= e(ucwords(str_replace('_', ' ', $r['method']))) ?></td><td><?= e($r['transaction_ref']) ?></td><td><?= $r['receipt_path'] ? '<a target="_blank" href="' . e(media($r['receipt_path'])) . '">View</a>' : '—' ?></td><td><?= e($r['paid_on']) ?></td><td><?= status_badge($r['status']) ?><?= $r['admin_note'] ? '<br><small class="text-muted">' . e($r['admin_note']) . '</small>' : '' ?></td>
+<td><?php if ($r['status'] === 'pending'): ?><form method="post" class="d-flex gap-1"><?= csrf_field() ?><input type="hidden" name="id" value="<?= (int)$r['id'] ?>"><input name="note" class="form-control form-control-sm" placeholder="Note" style="width:110px"><button name="action" value="verify" class="btn btn-sm btn-success" title="Verify"><i class="bi bi-check-lg"></i></button><button name="action" value="reject" class="btn btn-sm btn-danger" title="Reject"><i class="bi bi-x-lg"></i></button></form>
+<?php elseif ($r['status'] === 'verified'): ?><form method="post" data-confirm="Mark this verified payment as refunded?"><?= csrf_field() ?><input type="hidden" name="id" value="<?= (int)$r['id'] ?>"><input type="hidden" name="note" value="Refunded by admin"><button name="action" value="refund" class="btn btn-sm btn-outline-secondary">Refund</button></form><?php endif; ?></td></tr><?php endforeach; if (!$rows) echo '<tr><td colspan="10" class="text-center text-muted py-4">No payments.</td></tr>'; ?></tbody></table></div></div>
+<div class="card"><div class="card-body"><h5>Outstanding balances (open bookings)</h5><div class="table-responsive"><table class="table table-sm"><thead><tr><th>Booking</th><th>Customer</th><th>Total</th><th>Verified paid</th><th>Outstanding</th></tr></thead><tbody><?php foreach ($outstanding as $o) { $tot = $o['confirmed_amount'] !== null ? $o['confirmed_amount'] : $o['total_amount']; echo '<tr><td><a href="' . e(url('admin/payments?booking=' . (int)$o['id'])) . '">' . e($o['booking_ref']) . '</a> ' . status_badge($o['status']) . '</td><td>' . e($o['full_name']) . '</td><td>' . money($tot) . '</td><td>' . money($o['paid']) . '</td><td>' . money(max(0, $tot - $o['paid'])) . '</td></tr>'; } ?></tbody></table></div></div></div>
+<?php include APP_PATH . '/includes/footer.php'; ?>

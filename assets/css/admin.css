@@ -1,0 +1,33 @@
+/* Admin panel - blue theme (same shell as customer.css) */
+body.layout-admin {
+  --az-purple: #1d4ed8;
+  --az-purple-deep: #0f2a6b;
+  --az-purple-mid: #3b82f6;
+  --az-lavender: #dbeafe;
+  --az-lavender-soft: #eff6ff;
+  --az-gold: #2563eb;
+  --az-champagne: #93c5fd;
+  --az-line: #dbe4f3;
+  --az-bg: #f4f7fd;
+  --az-shadow: 0 10px 30px rgba(15, 42, 107, .08);
+  --bs-primary: #1d4ed8;
+  --bs-body-bg: #f4f7fd;
+  background: #f4f7fd;
+}
+.layout-admin .side-nav { background: linear-gradient(180deg, #0f2a6b, #0a1b4a); }
+.layout-admin .side-menu a.active { background: rgba(255,255,255,.16); box-shadow: inset 3px 0 0 #60a5fa; }
+.layout-admin .count-pill { background: #60a5fa; color: #06193f; }
+.layout-admin .btn-gold { background: #2563eb; border-color: #2563eb; color: #fff; }
+.layout-admin .btn-gold:hover { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+.layout-admin .notif-item.unread { background: #eff6ff; border-left-color: #2563eb; }
+.layout-admin .notif-dot { background: #dc2626; }
+.layout-admin .stars { color: #f0a500; }              /* review stars stay gold */
+.layout-admin .step-card, .layout-admin .stat-card .icon { background-color: #dbeafe; }
+.layout-admin .stat-card { background: #fff; }
+.layout-admin .stat-card .icon { color: #1d4ed8; }
+.thumb { width: 64px; height: 46px; object-fit: cover; border-radius: 8px; }
+.chart-box { position: relative; height: 290px; }
+
+.layout-admin .content-area { padding-top: 1.8rem; }
+.layout-admin .mobile-menu-btn { position: fixed; top: 12px; left: 12px; z-index: 1035; border-radius: 12px; font-size: 1.3rem; line-height: 1; padding: .45rem .65rem; }
+@media (max-width: 991.98px) { .layout-admin .content-area { padding-top: 4.2rem; } }

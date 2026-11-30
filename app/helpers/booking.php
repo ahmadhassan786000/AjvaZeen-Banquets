@@ -1,0 +1,92 @@
+<?php
+// ---------- Booking helpers: availability, conflicts, references, status changes ----------
+function generate_booking_reference() {
+    do {
+        $ref = 'AZ' . date('ymd') . strtoupper(substr(bin2hex(random_bytes(4)), 0, 5));
+        $exists = db_val("SELECT COUNT(*) FROM bookings WHERE reference = ?", [$ref]);
+    } while ($exists > 0);
+    return $ref;
+}
+
+/**
+ * Returns an error string if the slot cannot be reserved, or '' if it is free.
+ * Only CONFIRMED bookings and admin-blocked dates block a slot; pending requests do not.
+ */
+function booking_conflict($banquet_id, $date, $start, $end, $exclude_id = 0) {
+    $blocked = db_row("SELECT reason FROM banquet_availability WHERE banquet_id = ? AND blocked_date = ?", [(int)$banquet_id, $date]);
+    if ($blocked) return 'This banquet is not available on the selected date' . ($blocked['reason'] ? ' (' . $blocked['reason'] . ')' : '') . '.';
+    $c = db_row("SELECT reference, start_time, end_time FROM bookings
+                 WHERE banquet_id = ? AND event_date = ? AND status = 'confirmed' AND id <> ?
+                   AND start_time < ? AND end_time > ? LIMIT 1",
+                [(int)$banquet_id, $date, (int)$exclude_id, $end . ':00', $start . ':00']);
+    if ($c) return 'The banquet is already reserved from ' . substr($c['start_time'], 0, 5) . ' to ' . substr($c['end_time'], 0, 5) . ' on this date.';
+    return '';
+}
+
+function booking_amount_paid($booking_id) {
+    return (float)db_val("SELECT COALESCE(SUM(amount),0) FROM payments WHERE booking_id = ? AND status = 'verified'", [(int)$booking_id]);
+}
+function booking_amount_pending($booking_id) {
+    return (float)db_val("SELECT COALESCE(SUM(amount),0) FROM payments WHERE booking_id = ? AND status = 'pending'", [(int)$booking_id]);
+}
+// The amount that is binding: confirmed amount once the admin confirmed, otherwise the estimate
+function booking_payable_total($b) {
+    return ($b['confirmed_amount'] !== null && $b['confirmed_amount'] !== '') ? (float)$b['confirmed_amount'] : (float)$b['total_amount'];
+}
+function booking_balance($b) {
+    return max(0, booking_payable_total($b) - booking_amount_paid($b['id']));
+}
+
+function log_booking_status($booking_id, $old, $new, $user_id, $note = '') {
+    db_exec("INSERT INTO booking_status_history (booking_id, old_status, new_status, changed_by, note) VALUES (?,?,?,?,?)",
+            [(int)$booking_id, $old, $new, $user_id, $note]);
+}
+
+// Customer cancellation rule: pending any time; confirmed only if enough days remain
+function booking_can_cancel($b) {
+    if ($b['status'] === 'pending') return true;
+    if ($b['status'] === 'confirmed') {
+        $days = (int)setting('cancellation_min_days', 7);
+        return (strtotime($b['event_date']) - strtotime(date('Y-m-d'))) >= $days * 86400;
+    }
+    return false;
+}
+
+function load_booking_items($booking_id) {
+    return [
+        'services'    => db_all("SELECT * FROM booking_services WHERE booking_id = ? ORDER BY id", [(int)$booking_id]),
+        'convenience' => db_all("SELECT * FROM booking_convenience_services WHERE booking_id = ? ORDER BY id", [(int)$booking_id]),
+    ];
+}
+
+// Recomputes booking.total_amount after convenience lines change (rejected lines are not counted)
+function recalc_booking_totals($booking_id) {
+    $conv = (float)db_val("SELECT COALESCE(SUM(line_total),0) FROM booking_convenience_services WHERE booking_id = ? AND status <> 'rejected'", [(int)$booking_id]);
+    $b = db_row("SELECT banquet_total, package_charge, services_total FROM bookings WHERE id = ?", [(int)$booking_id]);
+    $total = $b['banquet_total'] + $b['package_charge'] + $b['services_total'] + $conv;
+    $pct = (float)setting('advance_payment_percent', 30);
+    db_exec("UPDATE bookings SET convenience_total = ?, total_amount = ?, advance_required = ? WHERE id = ?", [$conv, $total, ceil($total * $pct / 100), (int)$booking_id]);
+    return $total;
+}
+// Loads a booking only if it belongs to the given user (or any when $user_id is null = admin)
+function load_booking($id, $user_id = null) {
+    $sql = "SELECT b.*, bq.name AS banquet_name, bq.city, bq.address, c.name AS category_name FROM bookings b
+            JOIN banquets bq ON bq.id = b.banquet_id LEFT JOIN event_categories c ON c.id = b.category_id WHERE b.id = ?";
+    $p = [(int)$id];
+    if ($user_id !== null) { $sql .= " AND b.user_id = ?"; $p[] = (int)$user_id; }
+    return db_row($sql, $p);
+}
+
+// ---------- Messaging helpers ----------
+function get_or_create_conversation($user_id, $booking_id, $subject) {
+    if ($booking_id) {
+        $c = db_row("SELECT id FROM conversations WHERE user_id = ? AND booking_id = ? AND status = 'open' ORDER BY id DESC LIMIT 1", [(int)$user_id, (int)$booking_id]);
+        if ($c) return (int)$c['id'];
+    }
+    return db_insert("INSERT INTO conversations (user_id, booking_id, subject) VALUES (?,?,?)", [(int)$user_id, $booking_id ?: null, mb_substr($subject, 0, 150)]);
+}
+function send_message($conversation_id, $sender_id, $role, $body) {
+    $id = db_insert("INSERT INTO messages (conversation_id, sender_id, sender_role, body) VALUES (?,?,?,?)", [(int)$conversation_id, (int)$sender_id, $role, $body]);
+    db_exec("UPDATE conversations SET updated_at = NOW() WHERE id = ?", [(int)$conversation_id]);
+    return $id;
+}

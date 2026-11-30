@@ -1,0 +1,26 @@
+# AjvaZeen Banquets - Apache configuration
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# Private directories can never be requested directly
+RewriteRule ^(app|database|storage|documentation)(/|$) - [F,L]
+
+# Everything that is not a real file/folder goes to the front controller
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.php?route=$1 [QSA,L]
+</IfModule>
+
+# Never serve sensitive file types
+<FilesMatch "\.(sql|log|env|ini|bak|inc)$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+Header always set X-Content-Type-Options "nosniff"
+Header always set X-Frame-Options "SAMEORIGIN"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

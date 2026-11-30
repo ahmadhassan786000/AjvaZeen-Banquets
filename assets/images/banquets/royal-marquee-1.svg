@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" preserveAspectRatio="xMidYMid slice">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a1f3f"/><stop offset="1" stop-color="#1c0a1f"/></linearGradient><radialGradient id="glow"><stop offset="0" stop-color="#ffd27a" stop-opacity=".85"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient></defs>
+<rect width="900" height="600" fill="url(#g)"/>
+<line x1="450" y1="0" x2="450" y2="110" stroke="#ffd27a" stroke-width="3"/>
+<circle cx="450" cy="190" r="140" fill="url(#glow)"/>
+<line x1="450" y1="110" x2="362" y2="194" stroke="#ffd27a" stroke-width="2"/>
+<circle cx="362" cy="200" r="6" fill="#fff" opacity=".95"/>
+<line x1="450" y1="110" x2="384" y2="188" stroke="#ffd27a" stroke-width="2"/>
+<circle cx="384" cy="194" r="6" fill="#fff" opacity=".95"/>
+<line x1="450" y1="110" x2="406" y2="182" stroke="#ffd27a" stroke-width="2"/>
+<circle cx="406" cy="188" r="6" fill="#fff" opacity=".95"/>
+<line x1="450" y1="110" x2="428" y2="176" stroke="#ffd27a" stroke-width="2"/>
+<circle cx="428" cy="182" r="6" fill="#fff" opacity=".95"/>
+<line x1="450" y1="110" x2="450" y2="170" stroke="#ffd27a" stroke-width="2"/>
+<circle cx="450" cy="176" r="6" fill="#fff" opacity=".95"/>
+<line x1="450" y1="110" x2="472" y2="176" stroke="#ffd27a" stroke-width="2"/>
+<circle cx="472" cy="182" r="6" fill="#fff" opacity=".95"/>
+<line x1="450" y1="110" x2="494" y2="182" stroke="#ffd27a" stroke-width="2"/>
+<circle cx="494" cy="188" r="6" fill="#fff" opacity=".95"/>
+<line x1="450" y1="110" x2="516" y2="188" stroke="#ffd27a" stroke-width="2"/>
+<circle cx="516" cy="194" r="6" fill="#fff" opacity=".95"/>
+<line x1="450" y1="110" x2="538" y2="194" stroke="#ffd27a" stroke-width="2"/>
+<circle cx="538" cy="200" r="6" fill="#fff" opacity=".95"/>
+<rect x="60" y="260" width="22" height="200" fill="#fff" opacity=".12"/>
+<rect x="175" y="260" width="22" height="200" fill="#fff" opacity=".12"/>
+<rect x="290" y="260" width="22" height="200" fill="#fff" opacity=".12"/>
+<rect x="405" y="260" width="22" height="200" fill="#fff" opacity=".12"/>
+<rect x="520" y="260" width="22" height="200" fill="#fff" opacity=".12"/>
+<rect x="635" y="260" width="22" height="200" fill="#fff" opacity=".12"/>
+<rect x="750" y="260" width="22" height="200" fill="#fff" opacity=".12"/>
+<rect x="865" y="260" width="22" height="200" fill="#fff" opacity=".12"/>
+<rect x="250" y="330" width="400" height="14" rx="7" fill="#ffd27a" opacity=".9"/>
+<ellipse cx="150" cy="470" rx="70" ry="21.0" fill="#fff" opacity=".92"/>
+<ellipse cx="150" cy="462" rx="19.6" ry="6.3" fill="#ffd27a"/>
+<rect x="147" y="436" width="6" height="26" fill="#fff" opacity=".8"/><circle cx="150" cy="432" r="9" fill="#f6cfe0"/>
+<ellipse cx="450" cy="500" rx="70" ry="21.0" fill="#fff" opacity=".92"/>
+<ellipse cx="450" cy="492" rx="19.6" ry="6.3" fill="#ffd27a"/>
+<rect x="447" y="466" width="6" height="26" fill="#fff" opacity=".8"/><circle cx="450" cy="462" r="9" fill="#f6cfe0"/>
+<ellipse cx="750" cy="470" rx="70" ry="21.0" fill="#fff" opacity=".92"/>
+<ellipse cx="750" cy="462" rx="19.6" ry="6.3" fill="#ffd27a"/>
+<rect x="747" y="436" width="6" height="26" fill="#fff" opacity=".8"/><circle cx="750" cy="432" r="9" fill="#f6cfe0"/>
+<ellipse cx="300" cy="420" rx="50" ry="15.0" fill="#fff" opacity=".92"/>
+<ellipse cx="300" cy="412" rx="14.000000000000002" ry="4.5" fill="#ffd27a"/>
+<rect x="297" y="386" width="6" height="26" fill="#fff" opacity=".8"/><circle cx="300" cy="382" r="9" fill="#f6cfe0"/>
+<ellipse cx="600" cy="420" rx="50" ry="15.0" fill="#fff" opacity=".92"/>
+<ellipse cx="600" cy="412" rx="14.000000000000002" ry="4.5" fill="#ffd27a"/>
+<rect x="597" y="386" width="6" height="26" fill="#fff" opacity=".8"/><circle cx="600" cy="382" r="9" fill="#f6cfe0"/>
+<rect x="0" y="530" width="900" height="70" fill="#000" opacity=".28"/>
+<text x="36" y="574" font-family="Georgia,serif" font-size="34" fill="#fff">Royal Marquee</text>
+</svg>
