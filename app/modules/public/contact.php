@@ -1,17 +1,25 @@
 <?php
 $page_title = 'Contact Us'; $layout = 'public';
+$user = current_user();
+$contactUser = $user && $user['role'] === ROLE_CUSTOMER ? $user : null;
 $errors = []; $sent = false;
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
-    $name = post('name'); $email = post('email'); $subject = post('subject'); $msg = post('message');
+    $name = $user ? $user['full_name'] : post('name'); $email = $user ? $user['email'] : post('email'); $subject = post('subject'); $msg = post('message');
     $errors = clean_errors([v_text($name, 'Name', 2, 100), v_email($email), v_text($subject, 'Subject', 3, 150), v_text($msg, 'Message', 10, 3000)]);
     if (!$errors && !empty($_POST['website'])) $errors[] = 'Submission rejected.';   // honeypot
     if (!$errors && (int)db_val("SELECT COUNT(*) FROM contact_messages WHERE email = ? AND created_at > (NOW() - INTERVAL 10 MINUTE)", [$email]) >= 3) $errors[] = 'Too many messages. Please wait a few minutes.';
     if (!$errors) {
         db_insert("INSERT INTO contact_messages (name, email, subject, message) VALUES (?,?,?,?)", [$name, $email, $subject, $msg]);
-        notify_admins('New contact message', $subject . ' - from ' . $name, 'admin/contact', 'info');
+        if ($contactUser) {
+            $conversationId = get_or_create_conversation($contactUser['id'], null, 'General question');
+            send_message($conversationId, $contactUser['id'], 'customer', $subject . "\n\n" . $msg);
+            notify_admins('New contact message', $name . ': ' . $subject, 'admin/messages/' . $conversationId, 'info');
+        } else {
+            notify_admins('New contact message', $subject . ' - from ' . $name, 'admin/messages?tab=contact', 'info');
+        }
         flash('success', 'Thank you! Your message has been sent. We will get back to you soon.');
-        redirect('contact');
+        redirect($contactUser ? 'customer/messages/' . $conversationId : 'contact');
     }
 }
 include APP_PATH . '/includes/header.php';
@@ -24,8 +32,8 @@ page_banner('Contact Us', 'We are happy to help with your event');
     <form method="post" class="needs-validation" novalidate data-once><?= csrf_field() ?>
       <div class="d-none"><input name="website" tabindex="-1" autocomplete="off"></div>
       <div class="row g-3">
-        <div class="col-md-6"><label class="form-label" for="name">Name</label><input class="form-control" id="name" name="name" value="<?= e(old('name', is_logged_in() ? current_user()['full_name'] : '')) ?>" required maxlength="100"></div>
-        <div class="col-md-6"><label class="form-label" for="email">Email</label><input type="email" class="form-control" id="email" name="email" value="<?= e(old('email', is_logged_in() ? current_user()['email'] : '')) ?>" required></div>
+        <div class="col-md-6"><label class="form-label" for="name">Name</label><div class="<?= $user ? 'account-fixed-field' : '' ?>"><input class="form-control <?= $user ? 'account-fixed-input' : '' ?>" id="name" name="name" value="<?= e($user ? $user['full_name'] : old('name')) ?>" required maxlength="100" <?= $user ? 'readonly' : '' ?>><?php if ($user): ?><i class="bi bi-lock-fill account-fixed-icon" aria-hidden="true"></i><?php endif; ?></div><?php if ($user): ?><small class="account-fixed-hint">Fixed from your account</small><?php endif; ?></div>
+        <div class="col-md-6"><label class="form-label" for="email">Email</label><div class="<?= $user ? 'account-fixed-field' : '' ?>"><input type="email" class="form-control <?= $user ? 'account-fixed-input' : '' ?>" id="email" name="email" value="<?= e($user ? $user['email'] : old('email')) ?>" required <?= $user ? 'readonly' : '' ?>><?php if ($user): ?><i class="bi bi-lock-fill account-fixed-icon" aria-hidden="true"></i><?php endif; ?></div><?php if ($user): ?><small class="account-fixed-hint">Fixed from your account</small><?php endif; ?></div>
         <div class="col-12"><label class="form-label" for="subject">Subject</label><input class="form-control" id="subject" name="subject" value="<?= e(old('subject')) ?>" required minlength="3" maxlength="150"></div>
         <div class="col-12"><label class="form-label" for="message">Message</label><textarea class="form-control" id="message" name="message" rows="5" required minlength="10" maxlength="3000"><?= e(old('message')) ?></textarea></div>
         <div class="col-12"><button class="btn btn-royal px-4" type="submit">Send message</button></div>

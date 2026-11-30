@@ -79,9 +79,10 @@ function load_booking($id, $user_id = null) {
 
 // ---------- Messaging helpers ----------
 function get_or_create_conversation($user_id, $booking_id, $subject) {
-    if ($booking_id) {
-        $c = db_row("SELECT id FROM conversations WHERE user_id = ? AND booking_id = ? AND status = 'open' ORDER BY id DESC LIMIT 1", [(int)$user_id, (int)$booking_id]);
-        if ($c) return (int)$c['id'];
+    $c = db_row("SELECT id FROM conversations WHERE user_id = ? AND booking_id <=> ? ORDER BY updated_at DESC, id DESC LIMIT 1", [(int)$user_id, $booking_id ? (int)$booking_id : null]);
+    if ($c) {
+        db_exec("UPDATE conversations SET status = 'open' WHERE id = ?", [(int)$c['id']]);
+        return (int)$c['id'];
     }
     return db_insert("INSERT INTO conversations (user_id, booking_id, subject) VALUES (?,?,?)", [(int)$user_id, $booking_id ?: null, mb_substr($subject, 0, 150)]);
 }

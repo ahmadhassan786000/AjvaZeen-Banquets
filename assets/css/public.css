@@ -4,6 +4,11 @@
 .public-nav .nav-link:hover, .public-nav .nav-link.active { color: var(--az-purple); background: var(--az-lavender-soft); }
 .navbar-toggler { border: 0; font-size: 1.6rem; color: var(--az-purple); }
 .navbar-toggler:focus { box-shadow: none; }
+.account-fixed-field { position: relative; }
+.account-fixed-field .account-fixed-input { background: var(--az-lavender-soft); border-color: #d9c9ed; color: var(--az-purple-deep); cursor: default; font-weight: 600; padding-right: 2.5rem; }
+.account-fixed-field .account-fixed-input:focus { border-color: #d9c9ed; box-shadow: none; }
+.account-fixed-icon { position: absolute; top: 50%; right: .9rem; transform: translateY(-50%); color: var(--az-purple); pointer-events: none; }
+.account-fixed-hint { display: block; margin-top: .3rem; color: var(--az-muted); font-size: .76rem; }
 
 .hero { position: relative; color: #fff; background: #1a0b33 url('../images/backgrounds/hero.svg') center/cover no-repeat; padding: 6.5rem 0 7.5rem; }
 .hero::before { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, rgba(26,11,51,.92) 20%, rgba(26,11,51,.35)); }

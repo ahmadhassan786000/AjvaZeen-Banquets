@@ -93,13 +93,13 @@ function fetch_weather_forecast(array $banquet, $date, $start = '', $end = '') {
         $conds[] = ucfirst($r['weather'][0]['description'] ?? $main);
     }
     $conds = array_values(array_unique($conds));
-    $out += [
+    $out = array_merge($out, [
         'status' => 'ok', 'message' => '', 'scope' => $windowRows ? 'event window' : 'whole day',
         'temp_max' => round($m['temp_max'], 1), 'temp_min' => round($m['temp_min'], 1),
         'pop_percent' => round($m['pop_max'] * 100), 'wind_kmh' => round($m['wind_max'] * 3.6),
         'conditions' => implode(', ', $conds), 'risk' => weather_risk_from($m), 'suggestions' => weather_suggestions($m),
         'forecast_date' => date('D, d M Y', strtotime($date)), 'updated_at' => date('d M Y, g:i A'),
         'city' => $data['city']['name'] ?? $banquet['city'],
-    ];
+    ]);
     return $out;
 }

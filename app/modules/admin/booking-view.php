@@ -52,7 +52,7 @@ page_head('Booking ' . $b['reference'], $b['banquet_name'] . ' - ' . fmt_date($b
 ?>
 <div class="row g-4"><div class="col-lg-8">
   <div class="card mb-4"><div class="card-header d-flex justify-content-between">Details <?= status_badge($b['status']) ?></div><div class="card-body"><div class="row g-3 small">
-    <div class="col-md-6"><strong>Customer</strong><br><?= e($b['customer_name']) ?><br><?= e($b['customer_phone']) ?><br><?= e($b['customer_email']) ?><br><a href="<?= url('admin/customer/' . $b['user_id']) ?>">Customer profile</a> &middot; <a href="<?= url('admin/messages?to=' . $b['user_id'] . '&subject=' . urlencode('Booking ' . $b['reference'])) ?>">Send message</a></div>
+    <div class="col-md-6"><strong>Customer</strong><br><?= e($b['customer_name']) ?><br><?= e($b['customer_phone']) ?><br><?= e($b['customer_email']) ?><br><a href="<?= url('admin/customer/' . $b['user_id']) ?>">Customer profile</a> &middot; <a href="<?= url('admin/messages?to=' . $b['user_id'] . '&booking=' . $b['id']) ?>">Send message</a></div>
     <div class="col-md-6"><strong>Event</strong><br><?= e($b['category_name'] ?: '-') ?> &middot; <?= (int)$b['guests'] ?> guests<br><?= fmt_date($b['event_date']) ?><br><?= fmt_time($b['start_time']) ?> - <?= fmt_time($b['end_time']) ?></div>
     <div class="col-12"><strong>Special requirements</strong><br><?= $b['special_requirements'] ? nl2br(e($b['special_requirements'])) : '<span class="text-muted">None</span>' ?></div></div></div></div>
   <div class="card mb-4"><div class="card-header">Services</div><div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Item</th><th>Qty</th><th>Unit</th><th class="text-end">Total</th></tr></thead><tbody>

@@ -90,7 +90,7 @@
   function showConv(info, msgs) {
     cfg.convId = info.id; peerName = info.peer; peerAvatar = info.avatar || '';
     shell.classList.add('has-conv');
-    titleEl.textContent = info.title; subEl.textContent = info.sub; setStatus(info.status);
+    titleEl.textContent = info.title; subEl.textContent = info.sub || ''; subEl.hidden = !info.sub; setStatus(info.status);
     fillAvatar(headAv, info.peer, peerAvatar);
     if (info.ref) { refEl.hidden = false; refEl.href = AZ.url(info.ref_url); refEl.textContent = info.ref; } else refEl.hidden = true;
     msgsEl.textContent = ''; seen.clear(); after = 0; maxId = 0; lastDay = null;

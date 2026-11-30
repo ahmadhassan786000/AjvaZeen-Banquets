@@ -54,12 +54,29 @@ if (!$bookings): ?><div class="card"><div class="empty-state"><i class="bi bi-cr
     <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate data-once><?= csrf_field() ?><input type="hidden" name="booking_id" value="<?= $cur['id'] ?>">
       <div class="mb-3"><label class="form-label" for="amount">Amount (Rs.)</label><input type="number" class="form-control" id="amount" name="amount" min="1" step="1" value="<?= (int)max(0, min($cur['advance_required'] - $paid, booking_balance($cur))) ?>" required></div>
       <div class="mb-3"><label class="form-label" for="method">Method</label><select class="form-select" id="method" name="method" required><option value="bank_transfer">Bank transfer</option><option value="cash">Cash (paid at office)</option></select></div>
-      <div id="bankFields"><div class="mb-3"><label class="form-label" for="transaction_ref">Transaction reference</label><input class="form-control" id="transaction_ref" name="transaction_ref" maxlength="80"></div>
-        <div class="mb-3"><label class="form-label" for="receipt">Receipt (JPG, PNG, WebP or PDF, max 4 MB)</label><input type="file" class="form-control" id="receipt" name="receipt" accept=".jpg,.jpeg,.png,.webp,.pdf"></div>
+      <div id="bankFields"><div class="mb-3"><label class="form-label" for="transaction_ref">Transaction reference</label><input class="form-control" id="transaction_ref" name="transaction_ref" maxlength="80" required></div>
+        <div class="mb-3"><label class="form-label" for="receipt">Receipt (JPG, PNG, WebP or PDF, max 4 MB)</label><input type="file" class="form-control" id="receipt" name="receipt" accept=".jpg,.jpeg,.png,.webp,.pdf" required></div>
         <div class="alert alert-light border small" style="white-space:pre-line"><?= e(setting('bank_account_details')) ?></div></div>
       <div class="mb-3"><label class="form-label" for="notes">Notes (optional)</label><input class="form-control" id="notes" name="notes" maxlength="250"></div>
       <button class="btn btn-royal w-100" type="submit">Submit payment</button></form>
-      <script>document.getElementById('method').addEventListener('change', e => document.getElementById('bankFields').style.display = e.target.value === 'cash' ? 'none' : '');</script>
+      <script>
+        const paymentMethod = document.getElementById('method');
+        const bankFields = document.getElementById('bankFields');
+        const transactionRef = document.getElementById('transaction_ref');
+        const receipt = document.getElementById('receipt');
+        function updatePaymentFields() {
+          const isBankTransfer = paymentMethod.value === 'bank_transfer';
+          bankFields.style.display = isBankTransfer ? '' : 'none';
+          transactionRef.required = isBankTransfer;
+          receipt.required = isBankTransfer;
+          if (!isBankTransfer) {
+            transactionRef.value = '';
+            receipt.value = '';
+          }
+        }
+        paymentMethod.addEventListener('change', updatePaymentFields);
+        updatePaymentFields();
+      </script>
     <?php else: ?><p class="text-muted mb-0">No payment is due for this booking.</p><?php endif; ?></div></div></div>
   <div class="col-lg-7"><div class="card"><div class="card-header">Payment history</div><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Date</th><th>Method</th><th>Reference</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody>
     <?php foreach ($payments as $p): ?><tr><td><?= fmt_date($p['created_at']) ?></td><td><?= e(ucwords(str_replace('_', ' ', $p['method']))) ?></td><td><?= e($p['transaction_ref'] ?: '-') ?></td><td><?= money($p['amount']) ?></td>

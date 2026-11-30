@@ -6,11 +6,13 @@ $myBookings = db_all("SELECT id, reference FROM bookings WHERE user_id = ? ORDER
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && post('action') === 'new') {   // replies are sent with AJAX (api/chat-send)
     csrf_check();
-    $subject = post('subject'); $body = post('body'); $bk = (int)post('booking_id');
-    $errs = clean_errors([v_text($subject, 'Subject', 3, 150), v_text($body, 'Message', 2, 3000)]);
-    if ($bk && !db_val("SELECT COUNT(*) FROM bookings WHERE id = ? AND user_id = ?", [$bk, $user['id']])) $errs[] = 'Invalid booking.';
+    $body = post('body'); $bk = (int)post('booking_id');
+    $booking = $bk ? db_row("SELECT id, reference FROM bookings WHERE id = ? AND user_id = ?", [$bk, $user['id']]) : null;
+    $errs = clean_errors([v_text($body, 'Message', 2, 3000)]);
+    if ($bk && !$booking) $errs[] = 'Invalid booking.';
     if ($errs) { foreach ($errs as $er) flash('danger', $er); redirect('customer/messages'); }
-    $c = db_insert("INSERT INTO conversations (user_id, booking_id, subject) VALUES (?,?,?)", [$user['id'], $bk ?: null, $subject]);
+    $subject = $booking ? 'Booking ' . $booking['reference'] : 'General question';
+    $c = get_or_create_conversation($user['id'], $bk, $subject);
     send_message($c, $user['id'], 'customer', $body);
     notify_admins('New message', $user['full_name'] . ': ' . $subject, 'admin/messages/' . $c, 'info');
     redirect('customer/messages/' . $c);
@@ -33,7 +35,6 @@ include APP_PATH . '/includes/chat-ui.php';
 <div class="modal fade" id="newMsgModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><form method="post" class="modal-content needs-validation" novalidate data-once><?= csrf_field() ?><input type="hidden" name="action" value="new">
   <div class="modal-header"><h5 class="modal-title">New message</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
   <div class="modal-body row g-3">
-    <div class="col-12"><label class="form-label" for="nmSubject">Subject</label><input class="form-control" id="nmSubject" name="subject" required minlength="3" maxlength="150"></div>
     <div class="col-12"><label class="form-label" for="nmBooking">Related booking</label><select class="form-select" id="nmBooking" name="booking_id"><option value="">General question</option><?php foreach ($myBookings as $b): ?><option value="<?= $b['id'] ?>">Booking <?= e($b['reference']) ?></option><?php endforeach; ?></select></div>
     <div class="col-12"><label class="form-label" for="nmBody">Message</label><textarea class="form-control" id="nmBody" name="body" rows="4" required minlength="2" maxlength="3000"></textarea></div>
   </div>

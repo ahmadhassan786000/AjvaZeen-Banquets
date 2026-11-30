@@ -11,14 +11,14 @@ $items = [
  ['admin/dashboard','bi-grid-1x2','Dashboard'], ['admin/banquets','bi-buildings','Banquet Management'], ['admin/bookings','bi-calendar-check','Booking Management', $pendingBk],
  ['admin/customers','bi-people','Customer Management'], ['admin/services','bi-stars','Service Management'], ['admin/packages','bi-box2-heart','Package Management'], ['admin/categories','bi-tags','Category Management'],
  ['admin/convenience','bi-bus-front','Convenience Services', $pendingConv], ['admin/payments','bi-credit-card','Payment Management', $pendingPay], ['admin/feedback','bi-star','Feedback Management', $pendingFb],
- ['admin/contact','bi-envelope','Contact Messages', $newContact], ['admin/messages','bi-chat-dots','Customer Messages', $unreadMsgs], ['admin/complaints','bi-exclamation-octagon','Complaint Management', $openComplaints],
+ ['admin/messages','bi-chat-dots','Messages', $newContact + $unreadMsgs], ['admin/complaints','bi-exclamation-octagon','Complaint Management', $openComplaints],
  ['admin/settings','bi-gear','Website Settings'], ['admin/profile','bi-person-circle','Profile'],
 ];
 ?>
 <aside class="side-nav" id="sideNav">
   <a class="side-brand" href="<?= url('admin/dashboard') ?>"><?= site_logo_html(true) ?></a>
   <ul class="side-menu">
-    <?php foreach ($items as $it): $active = str_starts_with($r, $it[0]) || str_starts_with($r, rtrim($it[0], 's') . '/') || ($it[0] === 'admin/dashboard' && $r === 'admin') || ($it[0] === 'admin/banquets' && str_starts_with($r, 'admin/banquet-form')) || ($it[0] === 'admin/services' && str_starts_with($r, 'admin/service-form')) || ($it[0] === 'admin/packages' && str_starts_with($r, 'admin/package-form')) || ($it[0] === 'admin/convenience' && str_starts_with($r, 'admin/convenience-form')) || ($it[0] === 'admin/dashboard' && $r === 'admin/reports'); ?>
+    <?php foreach ($items as $it): $active = str_starts_with($r, $it[0]) || str_starts_with($r, rtrim($it[0], 's') . '/') || ($it[0] === 'admin/dashboard' && $r === 'admin') || ($it[0] === 'admin/banquets' && str_starts_with($r, 'admin/banquet-form')) || ($it[0] === 'admin/services' && str_starts_with($r, 'admin/service-form')) || ($it[0] === 'admin/packages' && str_starts_with($r, 'admin/package-form')) || ($it[0] === 'admin/convenience' && str_starts_with($r, 'admin/convenience-form')) || ($it[0] === 'admin/messages' && $r === 'admin/contact') || ($it[0] === 'admin/dashboard' && $r === 'admin/reports'); ?>
       <li><a href="<?= url($it[0]) ?>" class="<?= $active ? 'active' : '' ?>"><i class="bi <?= $it[1] ?>"></i><span><?= $it[2] ?></span><?php if (!empty($it[3])): ?><b class="count-pill"><?= (int)$it[3] ?></b><?php endif; ?></a></li>
     <?php endforeach; ?>
     <li><a href="<?= url('logout') ?>"><i class="bi bi-box-arrow-right"></i><span>Logout</span></a></li>

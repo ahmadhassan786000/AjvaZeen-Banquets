@@ -43,7 +43,7 @@ function chat_conv_info($cid, $role, $uid) {
     return ['id' => (int)$c['id'], 'status' => $c['status'], 'ref' => (string)($c['reference'] ?? ''),
             'ref_url' => !empty($c['reference']) ? ($role === 'admin' ? 'admin/booking/' : 'customer/booking/') . (int)$c['booking_id'] : '',
             'title' => $role === 'admin' ? $c['full_name'] : $c['subject'],
-            'sub' => $role === 'admin' ? $c['subject'] . ' · ' . $c['email'] : $site . ' Support Team',
+            'sub' => $role === 'admin' ? '' : $site . ' Support Team',
             'peer' => $role === 'admin' ? $c['full_name'] : $site . ' Support',
             'avatar' => ($role === 'admin' && !empty($c['profile_image'])) ? upload_url($c['profile_image']) : ''];   // '' = no photo -> initial letter
 }

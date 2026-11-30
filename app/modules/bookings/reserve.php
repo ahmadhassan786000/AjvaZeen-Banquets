@@ -2,6 +2,7 @@
 require APP_PATH . '/middleware/auth.php';
 $user = current_user();
 $errors = [];
+$clearReservationDraft = false;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
@@ -60,6 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!($ex instanceof RuntimeException)) error_log('Booking error: ' . $ex->getMessage());
         }
         if (!$errors) {
+            $_SESSION['reservation_submitted'] = true;
             notify_admins('New reservation request', "$ref - " . $est['banquet']['name'] . ' on ' . fmt_date($in['event_date']) . " by $name", 'admin/booking/' . $bid, 'info');
             notify($user['id'], 'Reservation submitted', "Your request $ref is pending review. We will confirm it soon.", 'customer/booking/' . $bid, 'success');
             flash('success', "Reservation request $ref submitted. It stays pending until our team confirms it.");
@@ -67,6 +69,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
+$clearReservationDraft = !empty($_SESSION['reservation_submitted']);
+unset($_SESSION['reservation_submitted']);
 
 $banquets = db_all("SELECT id, name, city, capacity, min_guests, base_price FROM banquets WHERE status = 'active' ORDER BY name");
 foreach ($banquets as &$bq) $bq['cover'] = banquet_cover($bq['id']); unset($bq);
@@ -83,13 +87,17 @@ $page_title = 'Create Reservation'; $layout = 'customer'; $page_scripts = ['book
 include APP_PATH . '/includes/header.php';
 page_head('Create Reservation', 'Seven guided steps. Your request stays pending until our team confirms it.');
 foreach ($errors as $er): ?><div class="alert alert-danger"><?= e($er) ?></div><?php endforeach; ?>
-<div class="row g-4">
+<div id="resumeDraftPrompt" class="alert alert-info d-none align-items-center justify-content-between gap-3 flex-wrap">
+  <span>You have an unfinished reservation saved. Continue where you left off?</span>
+  <div class="d-flex gap-2"><button type="button" class="btn btn-royal btn-sm" id="resumeDraftBtn">Continue editing</button><button type="button" class="btn btn-outline-royal btn-sm" id="newReservationBtn">Start new</button></div>
+</div>
+<div class="row g-4" id="reservationWorkspace">
 <div class="col-xl-8">
   <div class="wizard-nav mb-3"><div class="d-flex flex-wrap gap-3" id="stepPills">
     <?php foreach (['Banquet', 'Event', 'Your details', 'Services', 'Convenience', 'Review cost', 'Submit'] as $i => $l): ?><div class="step-pill" data-pill="<?= $i + 1 ?>"><span class="dot"><?= $i + 1 ?></span><span class="d-none d-md-inline"><?= $l ?></span></div><?php endforeach; ?>
   </div></div>
 
-  <form method="post" id="reserveForm" novalidate data-once>
+  <form method="post" id="reserveForm" novalidate data-once data-user-id="<?= (int)$user['id'] ?>" data-clear-draft="<?= $clearReservationDraft ? '1' : '0' ?>">
     <?= csrf_field() ?>
     <!-- Step 1 -->
     <section class="wizard-step card p-4" data-step="1"><h2 class="h5 font-display">Step 1: Select banquet</h2>

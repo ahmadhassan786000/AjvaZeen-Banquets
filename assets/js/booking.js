@@ -6,6 +6,105 @@
   const prev = document.getElementById('prevBtn'), next = document.getElementById('nextBtn');
   let cur = 1, lastEst = null;
   const $ = (s) => form.querySelector(s);
+  const draftKey = `az_reservation_draft_${form.dataset.userId}`;
+  const workspace = document.getElementById('reservationWorkspace');
+  const resumePrompt = document.getElementById('resumeDraftPrompt');
+  let draftActive = true;
+
+  function removeDraft() {
+    try { localStorage.removeItem(draftKey); }
+    catch (e) { console.error('Could not clear the saved reservation draft.', e); }
+  }
+  if (form.dataset.clearDraft === '1') removeDraft();
+  let savedDraft = null;
+  let storedDraft = null;
+  try { storedDraft = localStorage.getItem(draftKey); }
+  catch (e) { console.error('Could not access the saved reservation draft.', e); }
+  if (storedDraft) {
+    try {
+      const parsed = JSON.parse(storedDraft);
+      if (parsed && parsed.fields && parsed.selection && parsed.selection.services && parsed.selection.convenience &&
+          Number(parsed.step) >= 1 && Number(parsed.step) <= steps.length) savedDraft = parsed;
+      else removeDraft();
+    } catch (e) {
+      console.error('Could not read the saved reservation draft.', e);
+      removeDraft();
+    }
+  }
+  if (savedDraft) {
+    draftActive = false;
+    workspace.classList.add('d-none');
+    resumePrompt.classList.remove('d-none');
+    resumePrompt.classList.add('d-flex');
+  }
+
+  function persistDraft() {
+    if (!draftActive) return;
+    const fields = {};
+    form.querySelectorAll('input[name], select[name], textarea[name]').forEach((el) => {
+      if (el.type === 'hidden' || el.name === 'agree') return;
+      if (el.type === 'radio' || el.type === 'checkbox') {
+        if (el.checked) {
+          if (!Array.isArray(fields[el.name])) fields[el.name] = [];
+          fields[el.name].push(el.value);
+        }
+      } else fields[el.name] = el.value;
+    });
+    const sel = selection();
+    if (!sel.banquet_id) return;
+    try {
+      localStorage.setItem(draftKey, JSON.stringify({
+        step: cur,
+        fields,
+        selection: { services: sel.services, convenience: sel.convenience }
+      }));
+    } catch (e) {
+      console.error('Could not save the reservation draft.', e);
+    }
+  }
+
+  function restoreDraft(draft) {
+    form.querySelectorAll('input[name], select[name], textarea[name]').forEach((el) => {
+      if (el.type === 'hidden' || el.name === 'agree') return;
+      const value = draft.fields[el.name];
+      if (value === undefined) return;
+      if (el.type === 'radio' || el.type === 'checkbox') {
+        el.checked = Array.isArray(value) && value.includes(el.value);
+      } else el.value = value;
+    });
+    applyPackage();
+    form.querySelectorAll('.svc-check').forEach((el) => {
+      const qty = el.closest('.svc-row').querySelector('.svc-qty');
+      const selected = draft.selection.services[el.dataset.id];
+      el.checked = selected !== undefined && !el.disabled;
+      if (qty && selected !== undefined) qty.value = selected;
+    });
+    form.querySelectorAll('.conv-check').forEach((el) => {
+      const qty = el.closest('.svc-row').querySelector('.conv-qty');
+      const selected = draft.selection.convenience[el.dataset.id];
+      el.checked = selected !== undefined;
+      if (qty && selected !== undefined) qty.value = selected;
+    });
+    capHint();
+    draftActive = true;
+    show(Number(draft.step));
+    refresh();
+  }
+
+  document.getElementById('resumeDraftBtn').addEventListener('click', () => {
+    resumePrompt.classList.add('d-none');
+    resumePrompt.classList.remove('d-flex');
+    workspace.classList.remove('d-none');
+    restoreDraft(savedDraft);
+  });
+  document.getElementById('newReservationBtn').addEventListener('click', () => {
+    removeDraft();
+    draftActive = true;
+    resumePrompt.classList.add('d-none');
+    resumePrompt.classList.remove('d-flex');
+    workspace.classList.remove('d-none');
+    show(form.querySelector('input[name=banquet_id]:checked') && new URLSearchParams(location.search).get('banquet') ? 2 : 1);
+  });
 
   function show(n) {
     cur = n;
@@ -14,6 +113,7 @@
     prev.style.visibility = n === 1 ? 'hidden' : 'visible';
     next.style.display = n === steps.length ? 'none' : '';
     if (n >= 6) refresh(true);
+    persistDraft();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -78,14 +178,16 @@
 
   next.addEventListener('click', async () => { if (await validStep(cur)) show(Math.min(steps.length, cur + 1)); });
   prev.addEventListener('click', () => show(Math.max(1, cur - 1)));
-  form.addEventListener('change', (e) => { if (e.target.matches('.pkg')) applyPackage(); if (e.target.name === 'banquet_id') capHint(); refresh(); });
+  form.addEventListener('change', (e) => { if (e.target.matches('.pkg')) applyPackage(); if (e.target.name === 'banquet_id') capHint(); refresh(); persistDraft(); });
   form.addEventListener('input', (e) => { if (e.target.matches('.svc-qty, .conv-qty, #guests, #start, #end, #event_date')) refresh(); });
+  form.addEventListener('input', persistDraft);
 
   form.addEventListener('submit', (ev) => {
     const hid = document.getElementById('hiddenSel'); hid.innerHTML = '';
     const sel = selection();
     Object.entries(sel.services).forEach(([id, q]) => hid.insertAdjacentHTML('beforeend', `<input type="hidden" name="svc[${id}]" value="${q}">`));
     Object.entries(sel.convenience).forEach(([id, q]) => hid.insertAdjacentHTML('beforeend', `<input type="hidden" name="conv[${id}]" value="${q}">`));
+    persistDraft();
     if (!$('#agree').checked) { ev.preventDefault(); $('#agree').reportValidity(); }
   });
 
@@ -100,6 +202,6 @@
   } catch (e) { /* ignore */ }
 
   applyPackage(); capHint();
-  show(form.querySelector('input[name=banquet_id]:checked') && new URLSearchParams(location.search).get('banquet') ? 2 : 1);
+  if (!savedDraft) show(form.querySelector('input[name=banquet_id]:checked') && new URLSearchParams(location.search).get('banquet') ? 2 : 1);
   refresh();
 })();

@@ -1,24 +1,27 @@
 <?php
 require APP_PATH . '/middleware/admin-auth.php';
+$tab = get('tab') === 'requests' ? 'requests' : 'services';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
     $action = post('action');
-    if ($action === 'toggle') { db_exec("UPDATE convenience_services SET is_active = 1 - is_active WHERE id = ?", [(int)post('id')]); flash('success', 'Availability updated.'); }
+    if ($action === 'toggle') { db_exec("UPDATE convenience_services SET is_active = 1 - is_active WHERE id = ?", [(int)post('id')]); flash('success', 'Availability updated.'); $tab = 'services'; }
     elseif ($action === 'delete') {
+        $tab = 'services';
         $cid = (int)post('id');
         if (db_val("SELECT COUNT(*) FROM booking_convenience_services WHERE convenience_id = ?", [$cid]) > 0) { db_exec("UPDATE convenience_services SET is_active = 0 WHERE id = ?", [$cid]); flash('warning', 'This service has customer requests, so it was deactivated instead of deleted.'); }
         else { db_exec("DELETE FROM convenience_services WHERE id = ?", [$cid]); flash('success', 'Convenience service deleted.'); }
     }
     elseif ($action === 'request') {
+        $tab = 'requests';
         $r = db_row("SELECT r.*, b.user_id, b.reference, b.status AS bstatus FROM booking_convenience_services r JOIN bookings b ON b.id = r.booking_id WHERE r.id = ?", [(int)post('request_id')]);
         $new = post('status'); $note = mb_substr(post('admin_note'), 0, 250);
         if ($r && in_array($new, ['pending', 'approved', 'rejected', 'completed'], true)) {
             $unit = $r['unit_price'];
             if ($r['is_quotation'] && post('quote') !== '') {
-                if (!is_numeric(post('quote')) || (float)post('quote') < 0) { flash('danger', 'Enter a valid quotation amount.'); redirect('admin/convenience'); }
+                if (!is_numeric(post('quote')) || (float)post('quote') < 0) { flash('danger', 'Enter a valid quotation amount.'); redirect('admin/convenience?tab=requests'); }
                 $unit = (float)post('quote');
             }
-            if ($r['is_quotation'] && $unit == 0 && in_array($new, ['approved', 'completed'], true)) { flash('danger', 'Enter the quotation price before approving this request.'); redirect('admin/convenience'); }
+            if ($r['is_quotation'] && $unit == 0 && in_array($new, ['approved', 'completed'], true)) { flash('danger', 'Enter the quotation price before approving this request.'); redirect('admin/convenience?tab=requests'); }
             db_exec("UPDATE booking_convenience_services SET status = ?, admin_note = ?, unit_price = ?, line_total = ? WHERE id = ?", [$new, $note ?: null, $unit, $unit * $r['quantity'], $r['id']]);
             $total = recalc_booking_totals($r['booking_id']);
             if (in_array($new, ['approved', 'completed'], true)) db_exec("UPDATE bookings SET confirmed_amount = ? WHERE id = ? AND confirmed_amount IS NOT NULL", [$total, $r['booking_id']]);
@@ -26,7 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             flash('success', 'Request updated.');
         }
     }
-    redirect('admin/convenience');
+    redirect('admin/convenience?tab=' . $tab);
 }
 $q = get('q'); $st = get('status');
 $where = ['1=1']; $params = [];
@@ -34,11 +37,18 @@ if ($q !== '') { $where[] = '(name LIKE ? OR description LIKE ?)'; array_push($p
 if ($st === 'active') $where[] = 'is_active = 1'; elseif ($st === 'inactive') $where[] = 'is_active = 0';
 $list = db_all("SELECT * FROM convenience_services WHERE " . implode(' AND ', $where) . " ORDER BY id", $params);
 $reqs = db_all("SELECT r.*, b.reference, b.customer_name FROM booking_convenience_services r JOIN bookings b ON b.id = r.booking_id ORDER BY FIELD(r.status,'pending','approved','completed','rejected'), r.created_at DESC LIMIT 100");
+$serviceCount = (int)db_val("SELECT COUNT(*) FROM convenience_services");
+$requestCount = (int)db_val("SELECT COUNT(*) FROM booking_convenience_services");
 $page_title = 'Convenience Services'; $layout = 'admin';
 include APP_PATH . '/includes/header.php';
-page_head('Convenience Services', 'Add, edit and control services and customer requests', '<a class="btn btn-royal" href="' . url('admin/convenience-form') . '"><i class="bi bi-plus-lg"></i> Add service</a>');
+page_head('Convenience Services', 'Manage available services and customer requests', $tab === 'services' ? '<a class="btn btn-royal" href="' . url('admin/convenience-form') . '"><i class="bi bi-plus-lg"></i> Add service</a>' : '');
 ?>
-<form class="row g-2 mb-3"><div class="col-md-5"><input class="form-control" name="q" value="<?= e($q) ?>" placeholder="Search service name or description"></div>
+<ul class="nav nav-pills mb-3">
+  <li class="nav-item"><a class="nav-link <?= $tab === 'services' ? 'active' : '' ?>" href="<?= url('admin/convenience?tab=services') ?>">All services <span class="badge bg-light text-dark"><?= $serviceCount ?></span></a></li>
+  <li class="nav-item"><a class="nav-link <?= $tab === 'requests' ? 'active' : '' ?>" href="<?= url('admin/convenience?tab=requests') ?>">Customer requests <span class="badge bg-light text-dark"><?= $requestCount ?></span></a></li>
+</ul>
+<?php if ($tab === 'services'): ?>
+<form class="row g-2 mb-3" method="get"><input type="hidden" name="tab" value="services"><div class="col-md-5"><input class="form-control" name="q" value="<?= e($q) ?>" placeholder="Search service name or description"></div>
   <div class="col-md-3"><select class="form-select" name="status"><option value="">All statuses</option><option value="active" <?= $st === 'active' ? 'selected' : '' ?>>Active</option><option value="inactive" <?= $st === 'inactive' ? 'selected' : '' ?>>Inactive</option></select></div>
   <div class="col-md-2"><button class="btn btn-royal w-100">Filter</button></div></form>
 <div class="card mb-4"><div class="table-responsive"><table class="table mb-0"><thead><tr><th>#</th><th>Icon</th><th>Service</th><th>Pricing</th><th>Status</th><th>Actions</th></tr></thead><tbody>
@@ -48,7 +58,7 @@ page_head('Convenience Services', 'Add, edit and control services and customer r
       <form method="post" class="d-inline"><?= csrf_field() ?><input type="hidden" name="action" value="toggle"><input type="hidden" name="id" value="<?= $c['id'] ?>"><button class="btn btn-sm btn-outline-secondary" title="Activate / deactivate"><i class="bi bi-toggle-<?= $c['is_active'] ? 'on' : 'off' ?>"></i></button></form>
       <form method="post" class="d-inline"><?= csrf_field() ?><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?= $c['id'] ?>"><button class="btn btn-sm btn-danger" title="Delete" data-confirm="Delete this service? If customers have requested it, it will only be deactivated."><i class="bi bi-trash"></i></button></form></td></tr><?php endforeach; ?>
   <?php if (!$list): ?><tr><td colspan="6" class="text-muted p-4">No convenience services found.</td></tr><?php endif; ?></tbody></table></div></div>
-
+<?php else: ?>
 <h2 class="h5 mb-3">Customer requests</h2>
 <div class="card"><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Request</th><th>Booking</th><th>Price</th><th>Status</th><th style="min-width:260px">Update</th></tr></thead><tbody>
   <?php foreach ($reqs as $r): ?><tr><td><strong><?= e($r['service_name']) ?></strong> &times; <?= (int)$r['quantity'] ?><?= $r['instructions'] ? '<br><small class="text-muted">' . e($r['instructions']) . '</small>' : '' ?></td><td><a href="<?= url('admin/booking/' . $r['booking_id']) ?>"><?= e($r['reference']) ?></a><br><small><?= e($r['customer_name']) ?></small></td>
@@ -58,4 +68,5 @@ page_head('Convenience Services', 'Add, edit and control services and customer r
       <?php if ($r['is_quotation']): ?><input type="number" min="0" class="form-control form-control-sm" style="width:100px" name="quote" placeholder="Unit quote" value="<?= $r['unit_price'] > 0 ? (int)$r['unit_price'] : '' ?>" aria-label="Quotation per unit"><?php endif; ?>
       <input class="form-control form-control-sm" name="admin_note" placeholder="Note to customer" value="<?= e($r['admin_note']) ?>" aria-label="Note"><button class="btn btn-sm btn-royal">Save</button></form></td></tr><?php endforeach; ?>
   <?php if (!$reqs): ?><tr><td colspan="5" class="text-muted p-4">No requests yet.</td></tr><?php endif; ?></tbody></table></div></div>
+<?php endif; ?>
 <?php include APP_PATH . '/includes/footer.php';
