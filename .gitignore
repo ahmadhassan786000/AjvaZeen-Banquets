@@ -1,0 +1,43 @@
+# ---------------------------------------------------------
+# AjvaZeen Banquets - files that must NOT be pushed to Git
+# ---------------------------------------------------------
+
+# Local configuration: database password, OpenWeather API key, etc.
+# (copy app/config/local.sample.php to app/config/local.php on each machine)
+app/config/local.php
+
+# Logs and caches
+*.log
+storage/
+
+# User uploaded files (keep the folders, ignore their contents)
+uploads/*/*
+!uploads/*/.gitkeep
+!uploads/*/.htaccess
+!uploads/.htaccess
+
+# Database dumps / backups made on a developer machine
+*.sql.bak
+*.bak
+*.dump
+database/backup*
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors and IDEs
+.vscode/
+.idea/
+*.code-workspace
+*.swp
+*~
+
+# Tools and temporary files
+node_modules/
+vendor/composer/
+*.tmp
+*.temp
+*.zip
+*.rar

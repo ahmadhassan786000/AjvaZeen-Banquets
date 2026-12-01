@@ -29,7 +29,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             db_exec("UPDATE bookings SET status = ?, cancellation_reason = ? WHERE id = ?", [$new, $note ?: null, $id]);
         }
-        log_booking_status($id, $b['status'], $new, $admin['id'], $note ?: 'Updated by admin');
         mysqli_commit($conn);
         $msg = ['confirmed' => 'Your booking ' . $b['reference'] . ' is confirmed. Please pay the advance to secure it.', 'rejected' => 'Your booking ' . $b['reference'] . ' could not be accepted.' . ($note ? ' Reason: ' . $note : ''),
                 'cancelled' => 'Your booking ' . $b['reference'] . ' was cancelled.' . ($note ? ' Reason: ' . $note : ''), 'completed' => 'Your event ' . $b['reference'] . ' is completed. Please share your feedback!'][$new];
@@ -43,7 +42,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     redirect('admin/booking/' . $id);
 }
 $items = load_booking_items($id);
-$history = db_all("SELECT h.*, u.full_name FROM booking_status_history h LEFT JOIN users u ON u.id = h.changed_by WHERE h.booking_id = ? ORDER BY h.id", [$id]);
 $payments = db_all("SELECT * FROM payments WHERE booking_id = ? ORDER BY created_at DESC", [$id]);
 $paid = booking_amount_paid($id);
 $page_title = 'Booking ' . $b['reference']; $layout = 'admin';
@@ -82,6 +80,5 @@ page_head('Booking ' . $b['reference'], $b['banquet_name'] . ' - ' . fmt_date($b
     <?php foreach (['rejected' => ['Reject', 'btn-outline-danger', 'pending'], 'cancelled' => ['Cancel booking', 'btn-outline-secondary', null]] as $st => $cfg): if (!in_array($st, $transitions[$b['status']], true)) continue; ?>
       <form method="post" class="mb-2" data-confirm="<?= $cfg[0] ?> this booking?"><?= csrf_field() ?><input type="hidden" name="new_status" value="<?= $st ?>"><input class="form-control form-control-sm mb-1" name="note" placeholder="Reason (shown to customer)" maxlength="250"><button class="btn btn-sm <?= $cfg[1] ?> w-100"><?= $cfg[0] ?></button></form>
     <?php endforeach; ?></div></div><?php endif; ?>
-  <div class="card"><div class="card-header">Status history</div><div class="card-body"><ul class="timeline small mb-0"><?php foreach ($history as $h): ?><li><strong><?= ucfirst($h['new_status']) ?></strong> <span class="text-muted">&middot; <?= fmt_datetime($h['created_at']) ?></span><div class="text-muted"><?= e($h['full_name'] ?: 'System') ?><?= $h['note'] ? ' - ' . e($h['note']) : '' ?></div></li><?php endforeach; ?></ul></div></div>
 </div></div>
 <?php include APP_PATH . '/includes/footer.php';

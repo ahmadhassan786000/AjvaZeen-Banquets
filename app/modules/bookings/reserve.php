@@ -53,7 +53,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 db_exec("INSERT INTO booking_convenience_services (booking_id, convenience_id, service_name, quantity, unit_price, line_total, is_quotation, status) VALUES (?,?,?,?,?,?,?, 'pending')",
                     [$bid, $l['convenience_id'], $l['name'], $l['qty'], (float)$l['unit_price'], (float)$l['line_total'], $l['quotation'] ? 1 : 0]);
             }
-            log_booking_status($bid, null, 'pending', $user['id'], 'Reservation request submitted');
             mysqli_commit($conn);
         } catch (Throwable $ex) {
             mysqli_rollback($conn);

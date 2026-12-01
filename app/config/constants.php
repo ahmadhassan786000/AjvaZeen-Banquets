@@ -15,6 +15,4 @@ define('MAX_RECEIPT_BYTES', 4 * 1024 * 1024);         // 4 MB per receipt
 define('ALLOWED_IMAGE_MIMES', ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp']);
 define('ALLOWED_RECEIPT_MIMES', ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'application/pdf' => 'pdf']);
 
-define('LOGIN_MAX_ATTEMPTS', 5);
-define('LOGIN_LOCK_MINUTES', 15);
 define('REMEMBER_DAYS', 30);

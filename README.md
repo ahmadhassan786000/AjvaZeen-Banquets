@@ -10,9 +10,9 @@ Procedural PHP, Bootstrap 5, vanilla JavaScript, no frameworks.
 
 **Customer panel:** dashboard, explore banquets, 7-step reservation wizard (live cost, availability check, conflict prevention), my bookings, booking details + printable summary, **Event Change Impact Simulator**, **Weather Alerts** (OpenWeather), **Custom Service Builder**, convenience service requests, payments (cash / bank transfer + receipt upload), messages, **complaint management**, **notifications (bell + page)**, feedback & reviews, profile.
 
-**Admin panel:** dashboard (Chart.js), banquet CRUD (multi-image upload, blocked dates), booking management (confirm / reject / complete / cancel + history), customers, services & categories, packages, convenience services & quotations, payment verification (audit history), feedback moderation, contact messages, customer messages, **complaint management**, notifications, reports (date filter, charts, print, CSV), website settings, profile.
+**Admin panel:** dashboard (Chart.js), banquet CRUD (multi-image upload, blocked dates), booking management (confirm / reject / complete / cancel), customers, services & categories, packages, convenience services & quotations, payment verification (audit history), feedback moderation, contact messages, customer messages, **complaint management**, notifications, reports (date filter, charts, print, CSV), website settings, profile.
 
-**Security:** `password_hash`, prepared statements everywhere, CSRF tokens, session hardening + regeneration, role checks on every request, ownership checks, login throttling, secure uploads (MIME + image validation, random names, no execution in `uploads/`), private payment receipts served through PHP, protected private folders.
+**Security:** `password_hash`, prepared statements everywhere, CSRF tokens, session hardening + regeneration, role checks on every request, ownership checks, secure uploads (MIME + image validation, random names, no execution in `uploads/`), private payment receipts served through PHP, protected private folders.
 
 ## 2. Technology
 HTML5, CSS3, Bootstrap 5.3, Bootstrap Icons, JavaScript (Fetch API), PHP 8+, MySQLi, PHP sessions, PHP cURL, MySQL/MariaDB, Chart.js, SweetAlert2, OpenWeather API.
@@ -25,7 +25,6 @@ AjvaZeen-Banquets/
 ├── database/   ajvazeen.sql  seed-data.sql  schema-documentation.md
 ├── assets/     css/ js/ images/ vendor/
 ├── uploads/    banquets/ profiles/ payments/ feedback/ services/ branding/
-├── storage/    logs/
 └── documentation/  installation.md user-guide.md admin-guide.md project-architecture.md
 ```
 
@@ -79,7 +78,7 @@ Quotation-based convenience services count as Rs. 0 until the admin quotes them.
 |---|---|
 | 404 on every page except home | Enable `mod_rewrite` and set `AllowOverride All` for htdocs in `httpd.conf`, restart Apache |
 | "Database connection failed" | Start MySQL, import `database/ajvazeen.sql`, check `app/config/local.php` |
-| Blank page | Set `define('APP_DEBUG', true);` in `local.php` and read `storage/logs/php-error.log` |
+| Blank page | Set `define('APP_DEBUG', true);` in `local.php` and read the PHP/Apache error log (XAMPP: `xampp/apache/logs/error.log`) |
 | Images/CSS not styled | Check internet access (CDN) and that the folder name matches the URL |
 | Uploads fail | Ensure `uploads/` is writable and PHP `upload_max_filesize` >= 4M |
 | Weather says "not configured" | Add `OPENWEATHER_API_KEY` to `local.php` |

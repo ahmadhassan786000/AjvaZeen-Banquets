@@ -19,7 +19,6 @@ if (!defined('MAIL_FROM'))           define('MAIL_FROM', 'no-reply@ajvazeen.loca
 
 ini_set('display_errors', APP_DEBUG ? '1' : '0');
 ini_set('log_errors', '1');
-ini_set('error_log', APP_ROOT . '/storage/logs/php-error.log');
 error_reporting(E_ALL);
 
 // Base URL = folder in which index.php lives, e.g. "/AjvaZeen-Banquets" (or "" on a virtual host)

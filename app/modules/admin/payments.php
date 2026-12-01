@@ -18,7 +18,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             try {
                 mysqli_begin_transaction($conn);
                 db_exec("UPDATE payments SET status = ?, admin_note = ?, verified_by = ?, verified_at = NOW() WHERE id = ? AND status = 'pending'", [$new, $note ?: null, $admin['id'], $p['id']]);
-                db_exec("INSERT INTO payment_history (payment_id, old_status, new_status, changed_by, note) VALUES (?, 'pending', ?, ?, ?)", [$p['id'], $new, $admin['id'], $note ?: null]);
                 mysqli_commit($conn);
                 notify($p['buser'], 'Payment ' . $new, money($p['amount']) . ' for ' . $p['reference'] . ' was ' . $new . '.' . ($note ? ' Note: ' . $note : ''), 'customer/payments?booking=' . $p['booking_id'], $new === 'verified' ? 'success' : 'danger');
                 flash('success', 'Payment ' . $new . '.');
@@ -30,7 +29,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         elseif (booking_amount_paid($bk['id']) + $amt > booking_payable_total($bk) + 0.01) flash('danger', 'Amount exceeds the booking balance.');
         else {
             $pid = db_insert("INSERT INTO payments (booking_id, user_id, amount, method, notes, status, verified_by, verified_at) VALUES (?,?,?, 'cash', ?, 'verified', ?, NOW())", [$bk['id'], $bk['user_id'], $amt, mb_substr(post('notes', 'Cash received at office'), 0, 250), $admin['id']]);
-            db_exec("INSERT INTO payment_history (payment_id, old_status, new_status, changed_by, note) VALUES (?, NULL, 'verified', ?, 'Cash recorded by admin')", [$pid, $admin['id']]);
             notify($bk['user_id'], 'Cash payment recorded', money($amt) . ' received for ' . $bk['reference'] . '.', 'customer/payments?booking=' . $bk['id'], 'success');
             flash('success', 'Cash payment recorded and verified.');
         }

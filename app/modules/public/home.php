@@ -1,7 +1,7 @@
 <?php
 // Also served at /customer and /customer/dashboard (login required there)
 if (str_starts_with($ROUTE_NAME ?? '', 'customer')) require APP_PATH . '/middleware/auth.php';
-$page_title = 'Plan Smart. Celebrate Beautifully.'; $layout = 'public';
+$page_title = 'Plan Smart. Celebrate Beautifully.'; $layout = 'public'; $page_scripts = ['home.js'];
 $featured = search_banquets(['featured' => 1, 'limit' => 3]);
 if (!$featured) $featured = search_banquets(['limit' => 3]);
 $cities = db_all("SELECT DISTINCT city FROM banquets WHERE status='active' ORDER BY city");
@@ -9,15 +9,39 @@ $cats = db_all("SELECT id, name FROM event_categories WHERE is_active = 1 ORDER 
 $reviews = db_all("SELECT f.rating, f.review, u.full_name, b.name AS banquet FROM feedback f JOIN users u ON u.id = f.user_id JOIN banquets b ON b.id = f.banquet_id WHERE f.status = 'approved' ORDER BY f.created_at DESC LIMIT 3");
 include APP_PATH . '/includes/header.php';
 ?>
-<section class="hero">
-  <div class="container">
-    <p class="tagline mb-2"><?= is_logged_in() ? 'Welcome back, ' . e(current_user()['full_name']) . '!' : e(setting('tagline')) ?></p>
-    <h1 class="mb-3">Plan Your Perfect Event with AjvaZeen</h1>
-    <p class="lead mb-4">Browse banquet halls, check real availability, customise catering and decoration, and see your full event budget before you reserve.</p>
-    <div class="d-flex flex-wrap gap-2">
-      <a href="<?= url('banquets') ?>" class="btn btn-gold btn-lg px-4">Explore Banquets</a>
-      <a href="<?= url(is_logged_in() ? 'customer/reserve' : 'register') ?>" class="btn btn-outline-light btn-lg px-4">Plan Your Event</a>
+<?php
+// Hero slides: each links to the banquet list filtered by the matching event type (when that event type exists)
+$catLink = function ($word) use ($cats) { foreach ($cats as $c) if (stripos($c['name'], $word) !== false) return url('banquets?category=' . $c['id']); return url('banquets'); };
+$slides = [
+  ['img' => 'images/backgrounds/hero.svg',                     'tag' => is_logged_in() ? 'Welcome back, ' . current_user()['full_name'] . '!' : setting('tagline'), 'title' => 'Plan Your Perfect Event with AjvaZeen', 'text' => 'Browse banquet halls, check real availability, customise catering and decoration, and see your full event budget before you reserve.', 'cta' => 'Explore Banquets', 'href' => url('banquets')],
+  ['img' => 'images/banquets/grand-royal-hall-1.svg',          'tag' => 'Weddings & Receptions',        'title' => 'A Royal Hall for Your Big Day',         'text' => 'Spacious halls with stage, bridal suite and full catering, from intimate nikah to grand walima.',            'cta' => 'See Wedding Halls', 'href' => $catLink('Wedding')],
+  ['img' => 'images/banquets/lavender-garden-lawn-1.svg',      'tag' => 'Mehndi, Birthdays & Anniversaries', 'title' => 'Open Lawns and Cosy Terraces',      'text' => 'Garden venues and rooftop terraces for colourful celebrations, with weather alerts to keep you ready.',      'cta' => 'Find a Venue', 'href' => $catLink('Mehndi')],
+  ['img' => 'images/banquets/dream-crystal-hall-1.svg',        'tag' => 'Corporate Events',             'title' => 'Professional Spaces, Zero Hassle',      'text' => 'Conferences, dinners and launches with sound, lighting and convenience services handled for you.',          'cta' => 'Book a Corporate Hall', 'href' => $catLink('Corporate')],
+];
+?>
+<section class="hero hero-slider" aria-roledescription="carousel" aria-label="Featured event types">
+  <div id="heroCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="6000" data-bs-pause="hover">
+    <div class="carousel-indicators">
+      <?php foreach ($slides as $i => $sl): ?><button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="<?= $i ?>" class="<?= $i === 0 ? 'active' : '' ?>" <?= $i === 0 ? 'aria-current="true"' : '' ?> aria-label="Slide <?= $i + 1 ?>"></button><?php endforeach; ?>
     </div>
+    <div class="carousel-inner">
+      <?php foreach ($slides as $i => $sl): ?>
+      <div class="carousel-item hero-slide <?= $i === 0 ? 'active' : '' ?>">
+        <div class="hero-bg" style="background-image:url('<?= e(asset($sl['img'])) ?>')"></div>
+        <div class="container hero-content">
+          <p class="tagline mb-2 anim a1"><?= e($sl['tag']) ?></p>
+          <<?= $i === 0 ? 'h1' : 'h2' ?> class="hero-title mb-3 anim a2"><?= e($sl['title']) ?></<?= $i === 0 ? 'h1' : 'h2' ?>>
+          <p class="lead mb-4 anim a3"><?= e($sl['text']) ?></p>
+          <div class="d-flex flex-wrap gap-2 anim a4">
+            <a href="<?= $sl['href'] ?>" class="btn btn-gold btn-lg px-4"><?= e($sl['cta']) ?></a>
+            <a href="<?= url(is_logged_in() ? 'customer/reserve' : 'register') ?>" class="btn btn-outline-light btn-lg px-4">Plan Your Event</a>
+          </div>
+        </div>
+      </div>
+      <?php endforeach; ?>
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev"><span class="hero-arrow"><i class="bi bi-chevron-left"></i></span><span class="visually-hidden">Previous</span></button>
+    <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next"><span class="hero-arrow"><i class="bi bi-chevron-right"></i></span><span class="visually-hidden">Next</span></button>
   </div>
 </section>
 

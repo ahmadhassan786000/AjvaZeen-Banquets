@@ -7,10 +7,10 @@ USE `ajvazeen`;
 SET FOREIGN_KEY_CHECKS = 0;
 SET NAMES utf8mb4;
 
-DROP TABLE IF EXISTS notifications, complaint_replies, complaints, messages, conversations, contact_messages, feedback,
-  payment_history, payments, booking_convenience_services, booking_services, booking_status_history, bookings,
+DROP TABLE IF EXISTS notifications, complaints, messages, conversations, contact_messages, feedback,
+  payments, booking_convenience_services, booking_services, bookings,
   convenience_services, package_services, service_packages, services, service_categories, banquet_availability,
-  banquet_facilities, banquet_images, banquet_categories, banquets, event_categories, login_attempts, remember_tokens,
+  banquet_facilities, banquet_images, banquet_categories, banquets, event_categories, remember_tokens,
   website_settings, users;
 
 CREATE TABLE users (
@@ -38,15 +38,6 @@ CREATE TABLE remember_tokens (
   expires_at DATETIME NOT NULL,
   UNIQUE KEY uq_remember_selector (selector),
   CONSTRAINT fk_remember_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-) ENGINE=InnoDB;
-
-CREATE TABLE login_attempts (
-  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  email VARCHAR(150) NOT NULL,
-  ip_address VARCHAR(45) NOT NULL,
-  attempted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  KEY idx_attempt_email (email, attempted_at),
-  KEY idx_attempt_ip (ip_address, attempted_at)
 ) ENGINE=InnoDB;
 
 CREATE TABLE event_categories (
@@ -209,18 +200,6 @@ CREATE TABLE bookings (
   CONSTRAINT fk_bk_package FOREIGN KEY (package_id) REFERENCES service_packages(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
-CREATE TABLE booking_status_history (
-  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  booking_id INT UNSIGNED NOT NULL,
-  old_status VARCHAR(20) DEFAULT NULL,
-  new_status VARCHAR(20) NOT NULL,
-  changed_by INT UNSIGNED DEFAULT NULL,
-  note VARCHAR(255) DEFAULT NULL,
-  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  KEY idx_bsh_booking (booking_id),
-  CONSTRAINT fk_bsh_booking FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE CASCADE
-) ENGINE=InnoDB;
-
 CREATE TABLE booking_services (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   booking_id INT UNSIGNED NOT NULL,
@@ -272,18 +251,6 @@ CREATE TABLE payments (
   KEY idx_pay_booking (booking_id), KEY idx_pay_status (status),
   CONSTRAINT fk_pay_booking FOREIGN KEY (booking_id) REFERENCES bookings(id),
   CONSTRAINT fk_pay_user FOREIGN KEY (user_id) REFERENCES users(id)
-) ENGINE=InnoDB;
-
-CREATE TABLE payment_history (
-  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  payment_id INT UNSIGNED NOT NULL,
-  old_status VARCHAR(20) DEFAULT NULL,
-  new_status VARCHAR(20) NOT NULL,
-  changed_by INT UNSIGNED DEFAULT NULL,
-  note VARCHAR(255) DEFAULT NULL,
-  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  KEY idx_ph_payment (payment_id),
-  CONSTRAINT fk_ph_payment FOREIGN KEY (payment_id) REFERENCES payments(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 CREATE TABLE feedback (
@@ -356,18 +323,6 @@ CREATE TABLE complaints (
   KEY idx_cp_user (user_id), KEY idx_cp_status (status),
   CONSTRAINT fk_cp_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
   CONSTRAINT fk_cp_booking FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE SET NULL
-) ENGINE=InnoDB;
-
-CREATE TABLE complaint_replies (
-  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  complaint_id INT UNSIGNED NOT NULL,
-  user_id INT UNSIGNED NOT NULL,
-  sender_role ENUM('customer','admin') NOT NULL,
-  body TEXT NOT NULL,
-  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  KEY idx_cr_complaint (complaint_id),
-  CONSTRAINT fk_cr_complaint FOREIGN KEY (complaint_id) REFERENCES complaints(id) ON DELETE CASCADE,
-  CONSTRAINT fk_cr_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 CREATE TABLE notifications (

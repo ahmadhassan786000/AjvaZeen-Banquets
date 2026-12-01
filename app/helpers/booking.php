@@ -37,11 +37,6 @@ function booking_balance($b) {
     return max(0, booking_payable_total($b) - booking_amount_paid($b['id']));
 }
 
-function log_booking_status($booking_id, $old, $new, $user_id, $note = '') {
-    db_exec("INSERT INTO booking_status_history (booking_id, old_status, new_status, changed_by, note) VALUES (?,?,?,?,?)",
-            [(int)$booking_id, $old, $new, $user_id, $note]);
-}
-
 // Customer cancellation rule: pending any time; confirmed only if enough days remain
 function booking_can_cancel($b) {
     if ($b['status'] === 'pending') return true;

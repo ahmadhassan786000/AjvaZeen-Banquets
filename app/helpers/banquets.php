@@ -17,14 +17,16 @@ function banquet_rating($banquet_id) {
 
 /**
  * Filtered list of ACTIVE banquets.
- * filters: q, city, min_capacity, max_price, facilities[], category, date, sort, featured, limit
+ * filters: q, city, min_capacity, min_price, max_price, min_rating, facilities[], category, date, sort, featured, limit
  */
 function search_banquets(array $f = []) {
     $where = ["b.status = 'active'"]; $params = [];
     if (!empty($f['q'])) { $where[] = "(b.name LIKE ? OR b.address LIKE ?)"; $params[] = '%' . $f['q'] . '%'; $params[] = '%' . $f['q'] . '%'; }
     if (!empty($f['city'])) { $where[] = "b.city = ?"; $params[] = $f['city']; }
     if (!empty($f['min_capacity'])) { $where[] = "b.capacity >= ?"; $params[] = (int)$f['min_capacity']; }
+    if (!empty($f['min_price'])) { $where[] = "b.base_price >= ?"; $params[] = (float)$f['min_price']; }
     if (!empty($f['max_price'])) { $where[] = "b.base_price <= ?"; $params[] = (float)$f['max_price']; }
+    if (!empty($f['min_rating'])) { $where[] = "(SELECT AVG(rating) FROM feedback fr WHERE fr.banquet_id = b.id AND fr.status = 'approved') >= ?"; $params[] = (float)$f['min_rating']; }
     if (!empty($f['category'])) { $where[] = "EXISTS (SELECT 1 FROM banquet_categories bc WHERE bc.banquet_id = b.id AND bc.category_id = ?)"; $params[] = (int)$f['category']; }
     if (!empty($f['featured'])) { $where[] = "b.is_featured = 1"; }
     foreach (($f['facilities'] ?? []) as $fac) {
@@ -33,12 +35,12 @@ function search_banquets(array $f = []) {
     if (!empty($f['date']) && v_date($f['date']) === '') {
         $where[] = "NOT EXISTS (SELECT 1 FROM banquet_availability ba WHERE ba.banquet_id = b.id AND ba.blocked_date = ?)";
         $params[] = $f['date'];
-        $where[] = "NOT EXISTS (SELECT 1 FROM bookings bk WHERE bk.banquet_id = b.id AND bk.event_date = ? AND bk.status = 'confirmed' AND bk.start_time <= '00:00:00' AND bk.end_time >= '23:59:59')";
+        $where[] = "NOT EXISTS (SELECT 1 FROM bookings bk WHERE bk.banquet_id = b.id AND bk.event_date = ? AND bk.status = 'confirmed')";   // a hall with a confirmed event that day is not free
         $params[] = $f['date'];
     }
     $order = match ($f['sort'] ?? '') {
         'price_asc' => 'b.base_price ASC', 'price_desc' => 'b.base_price DESC',
-        'capacity_asc' => 'b.capacity ASC', 'capacity_desc' => 'b.capacity DESC', default => 'b.is_featured DESC, b.name ASC',
+        'capacity_asc' => 'b.capacity ASC', 'capacity_desc' => 'b.capacity DESC', 'rating_desc' => 'avg_rating IS NULL, avg_rating DESC, b.name ASC', default => 'b.is_featured DESC, b.name ASC',
     };
     $sql = "SELECT b.*, (SELECT AVG(rating) FROM feedback fb WHERE fb.banquet_id = b.id AND fb.status='approved') AS avg_rating,
                    (SELECT COUNT(*) FROM feedback fb WHERE fb.banquet_id = b.id AND fb.status='approved') AS review_count

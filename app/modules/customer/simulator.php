@@ -51,7 +51,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array(post('action'), ['apply', 
             foreach ($est['lines'] as $l) db_exec("INSERT INTO booking_services (booking_id, service_id, service_name, category_name, quantity, unit_price, line_total, source) VALUES (?,?,?,?,?,?,?,?)",
                 [$booking['id'], $l['service_id'], $l['name'], $l['category'], $l['qty'], (float)$l['unit_price'], (float)$l['line_total'], $l['source']]);
             $newTotal = recalc_booking_totals($booking['id']);
-            log_booking_status($booking['id'], 'pending', 'pending', $user['id'], 'Configuration updated through the Event Simulator');
             mysqli_commit($conn);
             notify_admins('Pending booking updated', $booking['reference'] . ' was updated by the customer. New estimate ' . money($newTotal), 'admin/booking/' . $booking['id'], 'info');
             flash('success', 'Your pending booking was updated. New estimated total: ' . money($newTotal));

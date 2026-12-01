@@ -13,7 +13,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $reason = mb_substr(post('reason', 'Cancelled by customer'), 0, 250);
             db_exec("UPDATE bookings SET status = 'cancelled', cancellation_reason = ? WHERE id = ? AND user_id = ?", [$reason, $id, $user['id']]);
-            log_booking_status($id, $b['status'], 'cancelled', $user['id'], $reason);
             notify_admins('Booking cancelled', $b['reference'] . ' was cancelled by ' . $b['customer_name'], 'admin/booking/' . $id, 'warning');
             notify($user['id'], 'Booking cancelled', 'Your booking ' . $b['reference'] . ' has been cancelled.', 'customer/booking/' . $id, 'info');
             flash('success', 'Booking cancelled.');
@@ -22,7 +21,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 $items = load_booking_items($id);
-$history = db_all("SELECT h.*, u.full_name FROM booking_status_history h LEFT JOIN users u ON u.id = h.changed_by WHERE h.booking_id = ? ORDER BY h.id", [$id]);
 $payments = db_all("SELECT * FROM payments WHERE booking_id = ? ORDER BY created_at DESC", [$id]);
 $paid = booking_amount_paid($id); $balance = booking_balance($b);
 $page_title = 'Booking ' . $b['reference']; $layout = 'customer';
@@ -65,8 +63,6 @@ page_head('Booking ' . $b['reference'], $b['banquet_name'], '<a class="btn btn-o
     <div class="cost-row"><span>Amount paid (verified)</span><span><?= money($paid) ?></span></div>
     <div class="cost-row total"><span>Remaining balance</span><span><?= money($balance) ?></span></div>
   </div></div>
-  <div class="card mb-4"><div class="card-header">Status history</div><div class="card-body"><ul class="timeline small mb-0">
-    <?php foreach ($history as $h): ?><li><strong><?= ucfirst($h['new_status']) ?></strong> <span class="text-muted">&middot; <?= fmt_datetime($h['created_at']) ?></span><?= $h['note'] ? '<div class="text-muted">' . e($h['note']) . '</div>' : '' ?></li><?php endforeach; ?></ul></div></div>
   <div class="card"><div class="card-header">Cancellation policy</div><div class="card-body small"><?= nl2br(e(setting('cancellation_policy'))) ?>
     <?php if (booking_can_cancel($b)): ?>
       <form method="post" class="mt-3" data-confirm="Cancel this booking? This cannot be undone."><?= csrf_field() ?><input type="hidden" name="action" value="cancel">

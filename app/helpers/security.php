@@ -54,9 +54,6 @@ function is_ajax_request() {
     return (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'XMLHttpRequest') || str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json');
 }
 
-function client_ip() {
-    return substr($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0', 0, 45);
-}
 
 // ---------- Secure image / file upload ----------
 /**
@@ -98,16 +95,4 @@ function normalize_files($key) {
                   'error' => $_FILES[$key]['error'][$i], 'size' => $_FILES[$key]['size'][$i]];
     }
     return $out;
-}
-
-// ---------- Login throttling ----------
-function login_locked($email) {
-    $n = db_val("SELECT COUNT(*) FROM login_attempts WHERE (email = ? OR ip_address = ?) AND attempted_at > (NOW() - INTERVAL " . (int)LOGIN_LOCK_MINUTES . " MINUTE)", [strtolower($email), client_ip()]);
-    return (int)$n >= LOGIN_MAX_ATTEMPTS;
-}
-function login_failed($email) {
-    db_exec("INSERT INTO login_attempts (email, ip_address) VALUES (?, ?)", [strtolower($email), client_ip()]);
-}
-function login_clear($email) {
-    db_exec("DELETE FROM login_attempts WHERE email = ?", [strtolower($email)]);
 }

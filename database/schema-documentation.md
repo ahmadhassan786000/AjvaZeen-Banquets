@@ -39,15 +39,6 @@ Foreign keys: `user_id` -> `users.id` ON DELETE CASCADE
 
 Unique: (selector)
 
-### `login_attempts`
-Failed logins for throttling.
-
-| Column | Definition |
-|---|---|
-| `id` | INT UNSIGNED AUTO_INCREMENT PRIMARY KEY |
-| `email` | VARCHAR(150) NOT NULL |
-| `ip_address` | VARCHAR(45) NOT NULL |
-| `attempted_at` | TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP |
 
 ### `event_categories`
 Wedding, Engagement, Birthday...
@@ -245,20 +236,6 @@ Foreign keys: `user_id` -> `users.id`; `banquet_id` -> `banquets.id`; `category_
 
 Unique: (reference)
 
-### `booking_status_history`
-Audit trail of status changes.
-
-| Column | Definition |
-|---|---|
-| `id` | INT UNSIGNED AUTO_INCREMENT PRIMARY KEY |
-| `booking_id` | INT UNSIGNED NOT NULL |
-| `old_status` | VARCHAR(20) DEFAULT NULL |
-| `new_status` | VARCHAR(20) NOT NULL |
-| `changed_by` | INT UNSIGNED DEFAULT NULL |
-| `note` | VARCHAR(255) DEFAULT NULL |
-| `created_at` | TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP |
-
-Foreign keys: `booking_id` -> `bookings.id` ON DELETE CASCADE
 
 ### `booking_services`
 Service lines snapshotted at booking time.
@@ -320,20 +297,6 @@ Foreign keys: `booking_id` -> `bookings.id`; `user_id` -> `users.id`
 
 Unique: (transaction_ref)
 
-### `payment_history`
-Audit trail of payment status changes.
-
-| Column | Definition |
-|---|---|
-| `id` | INT UNSIGNED AUTO_INCREMENT PRIMARY KEY |
-| `payment_id` | INT UNSIGNED NOT NULL |
-| `old_status` | VARCHAR(20) DEFAULT NULL |
-| `new_status` | VARCHAR(20) NOT NULL |
-| `changed_by` | INT UNSIGNED DEFAULT NULL |
-| `note` | VARCHAR(255) DEFAULT NULL |
-| `created_at` | TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP |
-
-Foreign keys: `payment_id` -> `payments.id` ON DELETE CASCADE
 
 ### `feedback`
 One review per completed booking, moderated.
@@ -418,19 +381,6 @@ Foreign keys: `user_id` -> `users.id` ON DELETE CASCADE; `booking_id` -> `bookin
 
 Unique: (reference)
 
-### `complaint_replies`
-Replies on complaints.
-
-| Column | Definition |
-|---|---|
-| `id` | INT UNSIGNED AUTO_INCREMENT PRIMARY KEY |
-| `complaint_id` | INT UNSIGNED NOT NULL |
-| `user_id` | INT UNSIGNED NOT NULL |
-| `sender_role` | ENUM('customer','admin') NOT NULL |
-| `body` | TEXT NOT NULL |
-| `created_at` | TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP |
-
-Foreign keys: `complaint_id` -> `complaints.id` ON DELETE CASCADE; `user_id` -> `users.id` ON DELETE CASCADE
 
 ### `notifications`
 In-app notifications.
@@ -459,7 +409,7 @@ Key/value site settings and pricing rules.
 
 ## Key relationships
 
-- `users 1-N bookings`, `banquets 1-N bookings`, `bookings 1-N booking_services / booking_convenience_services / payments / booking_status_history`.
+- `users 1-N bookings`, `banquets 1-N bookings`, `bookings 1-N booking_services / booking_convenience_services / payments`.
 - `banquets N-N event_categories` through `banquet_categories`; `service_packages N-N services` through `package_services`.
 - `bookings 1-1 feedback` (unique `booking_id`).
 - Historical consistency: bookings store price snapshots and service/package names, so later price edits or deletions do not change past bookings.

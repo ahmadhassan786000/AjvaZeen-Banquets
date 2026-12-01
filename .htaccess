@@ -6,7 +6,7 @@ DirectoryIndex index.php
 RewriteEngine On
 
 # Private directories can never be requested directly
-RewriteRule ^(app|database|storage|documentation)(/|$) - [F,L]
+RewriteRule ^(app|database|documentation)(/|$) - [F,L]
 
 # Everything that is not a real file/folder goes to the front controller
 RewriteCond %{REQUEST_FILENAME} !-f

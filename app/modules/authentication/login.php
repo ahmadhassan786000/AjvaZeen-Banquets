@@ -6,8 +6,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = strtolower(post('email')); $pass = $_POST['password'] ?? '';
     if (v_email($email) !== '' || $pass === '') {
         $errors[] = 'Enter your email and password.';
-    } elseif (login_locked($email)) {
-        $errors[] = 'Too many failed attempts. Please try again in ' . LOGIN_LOCK_MINUTES . ' minutes.';
     } else {
         $u = db_row("SELECT * FROM users WHERE email = ?", [$email]);
         if ($u && password_verify($pass, $u['password_hash'])) {
@@ -16,7 +14,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } elseif ($u['status'] !== 'active') {
                 $errors[] = 'Your account is deactivated. Please contact support.';
             } else {
-                login_clear($email);
                 login_user($u, !empty($_POST['remember']));
                 if (password_needs_rehash($u['password_hash'], PASSWORD_DEFAULT)) db_exec("UPDATE users SET password_hash = ? WHERE id = ?", [password_hash($pass, PASSWORD_DEFAULT), $u['id']]);
                 $to = $_SESSION['after_login'] ?? ''; unset($_SESSION['after_login']);
@@ -26,7 +23,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 redirect($to);
             }
         } else {
-            login_failed($email);
             $errors[] = 'Invalid email or password.';
         }
     }

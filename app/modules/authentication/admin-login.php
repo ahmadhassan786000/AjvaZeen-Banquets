@@ -4,18 +4,12 @@ $errors = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
     $email = strtolower(post('email')); $pass = $_POST['password'] ?? '';
-    if (login_locked($email)) {
-        $errors[] = 'Too many failed attempts. Please try again later.';
-    } else {
-        $u = db_row("SELECT * FROM users WHERE email = ? AND role = 'admin' AND status = 'active'", [$email]);
-        if ($u && password_verify($pass, $u['password_hash'])) {
-            login_clear($email);
-            login_user($u, false);
-            redirect('admin/dashboard');
-        }
-        login_failed($email);
-        $errors[] = 'Invalid administrator credentials.';
+    $u = db_row("SELECT * FROM users WHERE email = ? AND role = 'admin' AND status = 'active'", [$email]);
+    if ($u && password_verify($pass, $u['password_hash'])) {
+        login_user($u, false);
+        redirect('admin/dashboard');
     }
+    $errors[] = 'Invalid administrator credentials.';
 }
 $page_title = 'Admin login'; $layout = 'auth';
 include APP_PATH . '/includes/header.php';

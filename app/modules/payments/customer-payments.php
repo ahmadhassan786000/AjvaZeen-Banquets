@@ -27,7 +27,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($errs) { foreach ($errs as $er) flash('danger', $er); }
     else {
         $pid = db_insert("INSERT INTO payments (booking_id, user_id, amount, method, transaction_ref, receipt_path, notes, status) VALUES (?,?,?,?,?,?,?, 'pending')", [$bk['id'], $user['id'], $amount, $method, $ref, $receipt, $notes]);
-        db_exec("INSERT INTO payment_history (payment_id, old_status, new_status, changed_by, note) VALUES (?, NULL, 'pending', ?, 'Submitted by customer')", [$pid, $user['id']]);
         notify_admins('Payment submitted', money($amount) . ' (' . $method . ') for ' . $bk['reference'] . ' awaits verification', 'admin/payments', 'info');
         flash('success', 'Payment submitted. It counts after our team verifies it.');
     }
