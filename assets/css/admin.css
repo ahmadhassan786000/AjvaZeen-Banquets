@@ -104,6 +104,7 @@ body.layout-admin {
 
 /* ---- popups, menus, messages ---- */
 .layout-admin .alert { animation: azDown .45s cubic-bezier(.2,.7,.2,1) both; }
+.layout-admin .flash-stack .alert { animation: flashIn .45s cubic-bezier(.2,.7,.2,1) both; }   /* floating messages slide in from the right */
 .modal.show .modal-dialog { animation: azPop .28s cubic-bezier(.2,.7,.2,1) both; }
 .dropdown-menu.show { animation: azIn .2s ease both; }   /* fade only: Bootstrap positions menus with a transform */
 .layout-admin .empty-state i, .layout-admin .chat-blank i { animation: azFloat 3s ease-in-out infinite; }

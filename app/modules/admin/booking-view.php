@@ -11,6 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $new = post('new_status'); $note = mb_substr(post('note'), 0, 250);
     if (!in_array($new, $transitions[$b['status']] ?? [], true)) { flash('danger', 'That status change is not allowed from "' . $b['status'] . '".'); redirect('admin/booking/' . $id); }
     global $conn;
+    $newAdvance = (float)$b['advance_required'];
     try {
         mysqli_begin_transaction($conn);
         db_row("SELECT id FROM banquets WHERE id = ? FOR UPDATE", [$b['banquet_id']]);   // serialise with other bookings of this banquet
@@ -20,9 +21,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $start = substr($b['start_time'], 0, 5); $end = substr($b['end_time'], 0, 5);
             $c = booking_conflict($b['banquet_id'], $b['event_date'], $start, $end, $id);
             if ($c) throw new RuntimeException('Cannot confirm: ' . $c);
+            $pendingConv = booking_pending_convenience($id);
+            if ($pendingConv > 0) throw new RuntimeException('Cannot confirm: ' . $pendingConv . ' convenience service request' . ($pendingConv === 1 ? ' is' : 's are') . ' still pending. Approve or reject ' . ($pendingConv === 1 ? 'it' : 'them') . ' first (Convenience Services > Customer requests).');
             $amount = post('confirmed_amount') === '' ? (float)$b['total_amount'] : (float)post('confirmed_amount');
             if ($amount < 0 || !is_numeric(post('confirmed_amount', '0'))) throw new RuntimeException('Enter a valid confirmed amount.');
-            db_exec("UPDATE bookings SET status = 'confirmed', confirmed_amount = ? WHERE id = ?", [$amount, $id]);
+            $newAdvance = booking_advance_for($amount);   // the advance follows the amount that was confirmed
+            db_exec("UPDATE bookings SET status = 'confirmed', confirmed_amount = ?, advance_required = ? WHERE id = ?", [$amount, $newAdvance, $id]);
         } elseif ($new === 'completed') {
             if ($b['event_date'] > date('Y-m-d')) throw new RuntimeException('An event can only be marked completed on or after its date.');
             db_exec("UPDATE bookings SET status = 'completed' WHERE id = ?", [$id]);
@@ -32,7 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         mysqli_commit($conn);
         $refund = booking_is_closed($new) ? refund_open_for_booking($id) : null;   // customer is asked for bank details when money was paid
-        $msg = ['confirmed' => 'Your booking ' . $b['reference'] . ' is confirmed. You can now pay the advance (' . money($b['advance_required']) . ') in Payments to secure it.', 'rejected' => 'Your booking ' . $b['reference'] . ' could not be accepted.' . ($note ? ' Reason: ' . $note : ''),
+        $msg = ['confirmed' => 'Your booking ' . $b['reference'] . ' is confirmed. You can now pay the advance (' . money($newAdvance) . ') in Payments to secure it.', 'rejected' => 'Your booking ' . $b['reference'] . ' could not be accepted.' . ($note ? ' Reason: ' . $note : ''),
                 'cancelled' => 'Your booking ' . $b['reference'] . ' was cancelled.' . ($note ? ' Reason: ' . $note : ''), 'completed' => 'Your event ' . $b['reference'] . ' is completed. Please share your feedback!'][$new];
         notify($b['user_id'], 'Booking ' . $new, $msg, $new === 'completed' ? 'customer/feedback' : ($new === 'confirmed' ? 'customer/payments?booking=' . $id : 'customer/booking/' . $id), in_array($new, ['confirmed', 'completed'], true) ? 'success' : 'warning');
         flash('success', 'Booking marked ' . $new . '.' . ($refund ? ' ' . money(booking_amount_paid($id)) . ' was paid, so a refund request was opened and the customer was asked for bank details.' : ''));
@@ -46,6 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $bookingItems = load_booking_items($id);   // not $items: admin-sidebar.php uses that name for its menu
 $payments = db_all("SELECT * FROM payments WHERE booking_id = ? ORDER BY created_at DESC", [$id]);
 $paid = booking_amount_paid($id);
+$pendingConvCount = booking_pending_convenience($id);
 $page_title = 'Booking ' . $b['reference']; $layout = 'admin';
 include APP_PATH . '/includes/header.php';
 page_head('Booking ' . $b['reference'], $b['banquet_name'] . ' - ' . fmt_date($b['event_date']), '<a class="btn btn-outline-royal" href="' . url('admin/bookings') . '">Back</a>');
@@ -76,7 +81,8 @@ page_head('Booking ' . $b['reference'], $b['banquet_name'] . ' - ' . fmt_date($b
   <?php if ($transitions[$b['status']]): ?><div class="card mb-4"><div class="card-header">Actions</div><div class="card-body">
     <?php if ($b['status'] === 'pending'): ?>
       <form method="post" class="mb-3" data-confirm="Confirm this booking? The date will be blocked for other customers."><?= csrf_field() ?><input type="hidden" name="new_status" value="confirmed">
-        <label class="form-label small" for="ca">Confirmed amount (Rs.)</label><input type="number" min="0" step="1" class="form-control mb-2" id="ca" name="confirmed_amount" value="<?= (int)$b['total_amount'] ?>"><input class="form-control mb-2" name="note" placeholder="Note (optional)" maxlength="250"><button class="btn btn-success w-100"><i class="bi bi-check-circle"></i> Approve &amp; confirm</button></form>
+        <?php if ($pendingConvCount): ?><div class="alert alert-warning py-2 small"><i class="bi bi-exclamation-triangle"></i> <?= $pendingConvCount ?> convenience request<?= $pendingConvCount === 1 ? ' is' : 's are' ?> still pending. Approve or reject <?= $pendingConvCount === 1 ? 'it' : 'them' ?> before confirming. <a href="<?= url('admin/convenience?tab=requests&booking=' . $id) ?>">Review requests</a></div><?php endif; ?>
+        <label class="form-label small" for="ca">Confirmed amount (Rs.)</label><input type="number" min="0" step="1" class="form-control mb-2" id="ca" name="confirmed_amount" value="<?= (int)$b['total_amount'] ?>"><input class="form-control mb-2" name="note" placeholder="Note (optional)" maxlength="250"><button class="btn btn-success w-100" <?= $pendingConvCount ? 'disabled title="Decide the pending convenience requests first"' : '' ?>><i class="bi bi-check-circle"></i> Approve &amp; confirm</button></form>
     <?php endif; ?>
     <?php if ($b['status'] === 'confirmed'): ?><form method="post" class="mb-3" data-confirm="Mark this event as completed?"><?= csrf_field() ?><input type="hidden" name="new_status" value="completed"><button class="btn btn-primary w-100"><i class="bi bi-flag"></i> Mark event completed</button></form><?php endif; ?>
     <?php foreach (['rejected' => ['Reject', 'btn-outline-danger', 'pending'], 'cancelled' => ['Cancel booking', 'btn-outline-secondary', null]] as $st => $cfg): if (!in_array($st, $transitions[$b['status']], true)) continue; ?>

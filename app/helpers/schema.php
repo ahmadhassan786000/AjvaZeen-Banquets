@@ -2,7 +2,7 @@
 // ---------- Automatic, idempotent schema upgrade ----------
 // Runs once (remembered in website_settings), so existing databases get the new table/column
 // without re-importing the dump. The same statements are also in database/migrations/.
-function ensure_schema_updates() {
+function schema_refunds_upgrade() {
     if (setting('schema_refunds_v1') === '1') return;
     global $conn;
     try {
@@ -43,4 +43,26 @@ function ensure_schema_updates() {
     } catch (Throwable $e) {
         error_log('Schema upgrade failed: ' . $e->getMessage());
     }
+}
+
+// Convenience requests have three decisions only: pending, approved, rejected (plus "cancelled", set by the system
+// when a booking is cancelled). Old "completed" rows become "approved".
+function schema_conv_status_upgrade() {
+    if (setting('schema_conv_status_v2') === '1') return;
+    global $conn;
+    try {
+        mysqli_query($conn, "UPDATE booking_convenience_services SET status = 'approved' WHERE status = 'completed'");
+        mysqli_query($conn, "ALTER TABLE booking_convenience_services MODIFY `status` ENUM('pending','approved','rejected','cancelled') NOT NULL DEFAULT 'pending'");
+        // advance of open bookings = the configured percentage of the amount that is binding (fixes values saved before this rule)
+        $pct = (float)setting('advance_payment_percent', 30);
+        mysqli_query($conn, "UPDATE bookings SET advance_required = CEIL(COALESCE(confirmed_amount, total_amount) * " . $pct . " / 100) WHERE status IN ('pending','confirmed')");
+        mysqli_query($conn, "INSERT INTO website_settings (setting_key, setting_value) VALUES ('schema_conv_status_v2', '1') ON DUPLICATE KEY UPDATE setting_value = '1'");
+    } catch (Throwable $e) {
+        error_log('Schema upgrade (convenience status) failed: ' . $e->getMessage());
+    }
+}
+
+function ensure_schema_updates() {
+    schema_refunds_upgrade();
+    schema_conv_status_upgrade();
 }

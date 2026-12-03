@@ -83,11 +83,15 @@ a:hover { color: var(--az-purple-deep); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 @media print { .no-print, .side-nav, .topbar, .site-footer, .public-nav { display: none !important; } .app-main { margin: 0 !important; } body { background: #fff; } .card { box-shadow: none; } }
 
-/* ---- Flash messages float over the page, so they are visible at any scroll position ---- */
-.flash-stack { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); width: min(560px, calc(100vw - 24px)); z-index: 1075; display: flex; flex-direction: column; gap: .5rem; pointer-events: none; }
-.flash-stack .alert { pointer-events: auto; margin: 0; padding-right: 2.9rem; border-width: 1px; box-shadow: 0 12px 32px rgba(31, 11, 71, .24); }
-.flash-stack .alert .btn-close { top: 50%; transform: translateY(-50%); padding: .55rem; right: .55rem; }
-@media (max-width: 991.98px) { .layout-admin .flash-stack { top: 64px; } }
+/* ---- Flash messages: float at the TOP RIGHT, one line each, visible at any scroll position ---- */
+.flash-stack { position: fixed; top: 14px; right: 16px; left: auto; z-index: 1075; display: flex; flex-direction: column; align-items: flex-end; gap: .5rem; max-width: calc(100vw - 24px); pointer-events: none; }
+.flash-stack .alert { pointer-events: auto; position: relative; display: block; margin: 0; padding: .6rem 2.6rem .6rem 1rem; max-width: min(640px, calc(100vw - 24px)); border-width: 1px; border-radius: 12px; box-shadow: 0 12px 32px rgba(31, 11, 71, .24); white-space: nowrap; animation: flashIn .45s cubic-bezier(.2,.7,.2,1) both; }
+.flash-stack .alert .flash-text { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* one line; the full text is in the tooltip */
+.flash-stack .alert .btn-close { position: absolute; top: 50%; right: .5rem; transform: translateY(-50%); padding: .55rem; }
+body.layout-public .flash-stack, body.layout-customer .flash-stack { top: 82px; }      /* user side: just below the header */
+@keyframes flashIn { from { opacity: 0; transform: translateX(36px); } to { opacity: 1; transform: none; } }
+@media (max-width: 575.98px) { body.layout-public .flash-stack, body.layout-customer .flash-stack { top: 74px; right: 12px; } .flash-stack { right: 12px; } }
+@media (prefers-reduced-motion: reduce) { .flash-stack .alert { animation: none; } }
 
 /* Star rating input (review form): click a star, hover preview, keyboard accessible */
 .star-rating { display: inline-flex; flex-direction: row-reverse; justify-content: flex-end; gap: .1rem; }

@@ -54,13 +54,28 @@ function load_booking_items($booking_id) {
     ];
 }
 
-// Recomputes booking.total_amount after convenience lines change (rejected lines are not counted)
+// ---- Amounts, advance and convenience requests -------------------------------------------
+// Advance = the configured percentage of the amount the customer really has to pay.
+function booking_advance_for($amount) {
+    return (float)ceil((float)$amount * (float)setting('advance_payment_percent', 30) / 100);
+}
+// Convenience requests that still wait for the admin's decision (they block confirming the booking)
+function booking_pending_convenience($booking_id) {
+    return (int)db_val("SELECT COUNT(*) FROM booking_convenience_services WHERE booking_id = ? AND status = 'pending'", [(int)$booking_id]);
+}
+// Total of the convenience requests the admin has approved
+function booking_approved_convenience_total($booking_id) {
+    return (float)db_val("SELECT COALESCE(SUM(line_total),0) FROM booking_convenience_services WHERE booking_id = ? AND status = 'approved'", [(int)$booking_id]);
+}
+// Recomputes the estimate (total_amount) after convenience lines change. Rejected and cancelled lines are not counted.
+// The advance follows the amount that is binding: the confirmed amount once confirmed, otherwise the estimate.
 function recalc_booking_totals($booking_id) {
-    $conv = (float)db_val("SELECT COALESCE(SUM(line_total),0) FROM booking_convenience_services WHERE booking_id = ? AND status <> 'rejected'", [(int)$booking_id]);
-    $b = db_row("SELECT banquet_total, package_charge, services_total FROM bookings WHERE id = ?", [(int)$booking_id]);
+    $id = (int)$booking_id;
+    $conv = (float)db_val("SELECT COALESCE(SUM(line_total),0) FROM booking_convenience_services WHERE booking_id = ? AND status IN ('pending','approved')", [$id]);
+    $b = db_row("SELECT banquet_total, package_charge, services_total, confirmed_amount FROM bookings WHERE id = ?", [$id]);
     $total = $b['banquet_total'] + $b['package_charge'] + $b['services_total'] + $conv;
-    $pct = (float)setting('advance_payment_percent', 30);
-    db_exec("UPDATE bookings SET convenience_total = ?, total_amount = ?, advance_required = ? WHERE id = ?", [$conv, $total, ceil($total * $pct / 100), (int)$booking_id]);
+    $payable = ($b['confirmed_amount'] !== null && $b['confirmed_amount'] !== '') ? (float)$b['confirmed_amount'] : $total;
+    db_exec("UPDATE bookings SET convenience_total = ?, total_amount = ?, advance_required = ? WHERE id = ?", [$conv, $total, booking_advance_for($payable), $id]);
     return $total;
 }
 // Loads a booking only if it belongs to the given user (or any when $user_id is null = admin)

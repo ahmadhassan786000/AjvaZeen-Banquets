@@ -246,7 +246,7 @@ CREATE TABLE `booking_convenience_services` (
   `line_total` decimal(12,2) NOT NULL DEFAULT 0.00,
   `is_quotation` tinyint(1) NOT NULL DEFAULT 0,
   `instructions` varchar(500) DEFAULT NULL,
-  `status` enum('pending','approved','rejected','completed','cancelled') NOT NULL DEFAULT 'pending',
+  `status` enum('pending','approved','rejected','cancelled') NOT NULL DEFAULT 'pending',
   `admin_note` varchar(255) DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -258,8 +258,8 @@ CREATE TABLE `booking_convenience_services` (
 INSERT INTO `booking_convenience_services` (`id`, `booking_id`, `convenience_id`, `service_name`, `quantity`, `unit_price`, `line_total`, `is_quotation`, `instructions`, `status`, `admin_note`, `created_at`) VALUES
 (1, 3, 1, 'Transportation', 1, 453.00, 453.00, 1, NULL, 'cancelled', NULL, '2026-12-01 10:23:49'),
 (2, 3, 2, 'Guest Accommodation', 1, 0.00, 0.00, 1, NULL, 'cancelled', NULL, '2026-12-01 10:23:49'),
-(3, 4, 1, 'Transportation', 5, 1000.00, 5000.00, 1, NULL, 'completed', NULL, '2026-12-01 10:26:02'),
-(4, 4, 2, 'Guest Accommodation', 3, 1500.00, 4500.00, 1, NULL, 'completed', NULL, '2026-12-01 10:26:02'),
+(3, 4, 1, 'Transportation', 5, 1000.00, 5000.00, 1, NULL, 'approved', NULL, '2026-12-01 10:26:02'),
+(4, 4, 2, 'Guest Accommodation', 3, 1500.00, 4500.00, 1, NULL, 'approved', NULL, '2026-12-01 10:26:02'),
 (5, 6, 1, 'Transportation', 5, 34.00, 170.00, 1, NULL, 'cancelled', NULL, '2026-12-02 11:42:50'),
 (6, 6, 2, 'Guest Accommodation', 12, 0.00, 0.00, 1, NULL, 'cancelled', NULL, '2026-12-02 11:42:50'),
 (7, 7, 1, 'Transportation', 4, 0.00, 0.00, 1, NULL, 'cancelled', 'Booking cancelled', '2026-12-02 12:01:42'),

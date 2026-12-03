@@ -16,17 +16,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $r = db_row("SELECT r.*, b.user_id, b.reference, b.status AS bstatus FROM booking_convenience_services r JOIN bookings b ON b.id = r.booking_id WHERE r.id = ?", [(int)post('request_id')]);
         $new = post('status'); $note = mb_substr(post('admin_note'), 0, 250);
         if ($r && ($r['status'] === 'cancelled' || booking_is_closed($r['bstatus']))) { flash('danger', 'This booking is cancelled, so its service requests are closed and need no approval.'); redirect('admin/convenience?tab=requests&booking=' . (int)$r['booking_id']); }
-        if ($r && in_array($new, ['pending', 'approved', 'rejected', 'completed'], true)) {
+        if ($r && $r['bstatus'] === 'completed') { flash('danger', 'This event is already completed, so its service requests can no longer be changed.'); redirect('admin/convenience?tab=requests&booking=' . (int)$r['booking_id']); }
+        if ($r && $new === 'pending' && $r['status'] !== 'pending' && $r['bstatus'] === 'confirmed') { flash('danger', 'This booking is already confirmed, so a request cannot go back to pending. Approve or reject it.'); redirect('admin/convenience?tab=requests&booking=' . (int)$r['booking_id']); }
+        if ($r && in_array($new, ['pending', 'approved', 'rejected'], true)) {
             $unit = $r['unit_price'];
             if ($r['is_quotation'] && post('quote') !== '') {
                 if (!is_numeric(post('quote')) || (float)post('quote') < 0) { flash('danger', 'Enter a valid quotation amount.'); redirect('admin/convenience?tab=requests&booking=' . (int)$r['booking_id']); }
                 $unit = (float)post('quote');
             }
-            if ($r['is_quotation'] && $unit == 0 && in_array($new, ['approved', 'completed'], true)) { flash('danger', 'Enter the quotation price before approving this request.'); redirect('admin/convenience?tab=requests&booking=' . (int)$r['booking_id']); }
+            if ($r['is_quotation'] && $unit == 0 && $new === 'approved') { flash('danger', 'Enter the quotation price before approving this request.'); redirect('admin/convenience?tab=requests&booking=' . (int)$r['booking_id']); }
+            $approvedBefore = booking_approved_convenience_total($r['booking_id']);
             db_exec("UPDATE booking_convenience_services SET status = ?, admin_note = ?, unit_price = ?, line_total = ? WHERE id = ?", [$new, $note ?: null, $unit, $unit * $r['quantity'], $r['id']]);
-            $total = recalc_booking_totals($r['booking_id']);
-            if (in_array($new, ['approved', 'completed'], true)) db_exec("UPDATE bookings SET confirmed_amount = ? WHERE id = ? AND confirmed_amount IS NOT NULL", [$total, $r['booking_id']]);
-            notify($r['user_id'], 'Service request ' . $new, $r['service_name'] . ' for ' . $r['reference'] . ' is ' . $new . '.' . ($r['is_quotation'] && $unit > 0 ? ' Quoted: ' . money($unit * $r['quantity']) : ''), 'customer/booking/' . $r['booking_id'], $new === 'rejected' ? 'warning' : 'success');
+            recalc_booking_totals($r['booking_id']);
+            // Booking already confirmed: the binding amount (and so the advance) moves by exactly what was approved or un-approved
+            $conf = db_val("SELECT confirmed_amount FROM bookings WHERE id = ?", [$r['booking_id']]);
+            $amountNote = '';
+            if ($conf !== null) {
+                $newConf = max(0, (float)$conf + booking_approved_convenience_total($r['booking_id']) - $approvedBefore);
+                db_exec("UPDATE bookings SET confirmed_amount = ?, advance_required = ? WHERE id = ?", [$newConf, booking_advance_for($newConf), $r['booking_id']]);
+                if (abs($newConf - (float)$conf) > 0.004) $amountNote = ' New booking amount: ' . money($newConf) . '. Advance required: ' . money(booking_advance_for($newConf)) . '.';
+            }
+            notify($r['user_id'], 'Service request ' . $new, $r['service_name'] . ' for ' . $r['reference'] . ' is ' . $new . '.' . ($r['is_quotation'] && $unit > 0 ? ' Quoted: ' . money($unit * $r['quantity']) . '.' : '') . $amountNote, 'customer/booking/' . $r['booking_id'], $new === 'rejected' ? 'warning' : 'success');
             flash('success', 'Request updated.');
         }
     }
@@ -41,11 +51,11 @@ $openBooking = (int)get('booking');
 $openInfo = $openBooking ? db_row("SELECT b.id, b.reference, b.customer_name, b.event_date FROM bookings b WHERE b.id = ?", [$openBooking]) : null;
 // One row per booking (grouped); the full list of that booking's services opens on click
 $groups = db_all("SELECT b.id, b.reference, b.customer_name, b.event_date, COUNT(*) AS total,
-        SUM(r.status = 'pending') AS n_pending, SUM(r.status = 'approved') AS n_approved, SUM(r.status = 'completed') AS n_completed, SUM(r.status = 'rejected') AS n_rejected, SUM(r.status = 'cancelled') AS n_cancelled,
+        SUM(r.status = 'pending') AS n_pending, SUM(r.status = 'approved') AS n_approved, SUM(r.status = 'rejected') AS n_rejected, SUM(r.status = 'cancelled') AS n_cancelled,
         SUM(r.is_quotation = 1 AND r.line_total = 0 AND r.status = 'pending') AS n_quote, MAX(r.created_at) AS last_at
     FROM booking_convenience_services r JOIN bookings b ON b.id = r.booking_id GROUP BY b.id, b.reference, b.customer_name, b.event_date
     ORDER BY (SUM(r.status = 'pending') > 0) DESC, last_at DESC LIMIT 100");
-$reqs = $openInfo ? db_all("SELECT r.*, b.reference, b.customer_name, b.status AS bstatus FROM booking_convenience_services r JOIN bookings b ON b.id = r.booking_id WHERE r.booking_id = ? ORDER BY FIELD(r.status,'pending','approved','completed','rejected','cancelled'), r.id", [$openBooking]) : [];
+$reqs = $openInfo ? db_all("SELECT r.*, b.reference, b.customer_name, b.status AS bstatus FROM booking_convenience_services r JOIN bookings b ON b.id = r.booking_id WHERE r.booking_id = ? ORDER BY FIELD(r.status,'pending','approved','rejected','cancelled'), r.id", [$openBooking]) : [];
 $serviceCount = (int)db_val("SELECT COUNT(*) FROM convenience_services");
 $requestCount = (int)db_val("SELECT COUNT(DISTINCT booking_id) FROM booking_convenience_services");
 $page_title = 'Convenience Services'; $layout = 'admin';
@@ -74,11 +84,15 @@ page_head('Convenience Services', 'Manage available services and customer reques
   <h2 class="h5 mb-0">Services requested for <a href="<?= url('admin/booking/' . $openInfo['id']) ?>"><?= e($openInfo['reference']) ?></a> <small class="text-muted fw-normal">&middot; <?= e($openInfo['customer_name']) ?> &middot; Event <?= e(date('d M Y', strtotime($openInfo['event_date']))) ?></small></h2>
   <span class="badge bg-light text-dark"><?= count($reqs) ?> service<?= count($reqs) === 1 ? '' : 's' ?></span>
 </div>
+<?php $pendingHere = count(array_filter($reqs, fn($x) => $x['status'] === 'pending')); $bookStatus = $reqs ? $reqs[0]['bstatus'] : ''; ?>
+<?php if ($pendingHere && $bookStatus === 'pending'): ?><div class="alert alert-warning py-2 small"><i class="bi bi-info-circle"></i> <?= $pendingHere ?> request<?= $pendingHere === 1 ? ' is' : 's are' ?> still pending. The booking can be confirmed only after every request is <strong>approved</strong> or <strong>rejected</strong>.</div>
+<?php elseif (!$pendingHere && $bookStatus === 'pending' && $reqs): ?><div class="alert alert-success py-2 small d-flex justify-content-between align-items-center"><span><i class="bi bi-check-circle"></i> All requests are decided. You can now confirm the booking.</span><a class="btn btn-sm btn-success" href="<?= url('admin/booking/' . $openInfo['id']) ?>">Open booking</a></div>
+<?php elseif ($bookStatus === 'confirmed'): ?><div class="alert alert-light border py-2 small"><i class="bi bi-lock"></i> The booking is confirmed, so a request can be approved or rejected but not moved back to pending.</div><?php endif; ?>
 <div class="card"><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Service</th><th>Booking</th><th>Price</th><th>Status</th><th style="min-width:260px">Update</th></tr></thead><tbody>
   <?php foreach ($reqs as $r): ?><tr><td><strong><?= e($r['service_name']) ?></strong> &times; <?= (int)$r['quantity'] ?><?= $r['instructions'] ? '<br><small class="text-muted">' . e($r['instructions']) . '</small>' : '' ?></td><td><a href="<?= url('admin/booking/' . $r['booking_id']) ?>"><?= e($r['reference']) ?></a><br><small><?= e($r['customer_name']) ?></small></td>
     <td><?= $r['is_quotation'] && $r['line_total'] == 0 ? '<span class="text-muted">Quote needed</span>' : money($r['line_total']) ?></td><td><?= status_badge($r['status']) ?></td>
-    <td><?php if ($r['status'] === 'cancelled' || booking_is_closed($r['bstatus'])): ?><span class="text-muted small"><i class="bi bi-x-circle"></i> Booking cancelled - no action needed</span><?php else: ?><form method="post" class="d-flex flex-wrap gap-1"><?= csrf_field() ?><input type="hidden" name="action" value="request"><input type="hidden" name="request_id" value="<?= $r['id'] ?>"><input type="hidden" name="booking_id" value="<?= (int)$r['booking_id'] ?>">
-      <select class="form-select form-select-sm" style="width:110px" name="status" aria-label="Status"><?php foreach (['pending', 'approved', 'rejected', 'completed'] as $s): ?><option value="<?= $s ?>" <?= $r['status'] === $s ? 'selected' : '' ?>><?= ucfirst($s) ?></option><?php endforeach; ?></select>
+    <td><?php if ($r['status'] === 'cancelled' || booking_is_closed($r['bstatus'])): ?><span class="text-muted small"><i class="bi bi-x-circle"></i> Booking cancelled - no action needed</span><?php elseif ($r['bstatus'] === 'completed'): ?><span class="text-muted small"><i class="bi bi-lock"></i> Event completed - locked</span><?php else: ?><form method="post" class="d-flex flex-wrap gap-1"><?= csrf_field() ?><input type="hidden" name="action" value="request"><input type="hidden" name="request_id" value="<?= $r['id'] ?>"><input type="hidden" name="booking_id" value="<?= (int)$r['booking_id'] ?>">
+      <select class="form-select form-select-sm" style="width:110px" name="status" aria-label="Status"><?php foreach (($r['bstatus'] === 'confirmed' && $r['status'] !== 'pending' ? ['approved', 'rejected'] : ['pending', 'approved', 'rejected']) as $s): ?><option value="<?= $s ?>" <?= $r['status'] === $s ? 'selected' : '' ?>><?= ucfirst($s) ?></option><?php endforeach; ?></select>
       <?php if ($r['is_quotation']): ?><input type="number" min="0" class="form-control form-control-sm" style="width:100px" name="quote" placeholder="Unit quote" value="<?= $r['unit_price'] > 0 ? (int)$r['unit_price'] : '' ?>" aria-label="Quotation per unit"><?php endif; ?>
       <input class="form-control form-control-sm" name="admin_note" placeholder="Note to customer" value="<?= e($r['admin_note']) ?>" aria-label="Note"><button class="btn btn-sm btn-royal">Save</button></form><?php endif; ?></td></tr><?php endforeach; ?>
   <?php if (!$reqs): ?><tr><td colspan="5" class="text-muted p-4">No requests for this booking.</td></tr><?php endif; ?></tbody></table></div></div>
@@ -93,7 +107,7 @@ page_head('Convenience Services', 'Manage available services and customer reques
     <td class="text-nowrap"><?= e(date('d M Y', strtotime($g['event_date']))) ?></td>
     <td><span class="badge bg-primary-subtle text-primary-emphasis fs-6 fw-semibold"><?= (int)$g['total'] ?> service<?= (int)$g['total'] === 1 ? '' : 's' ?></span></td>
     <td class="small">
-      <?php foreach (['pending' => 'warning', 'approved' => 'success', 'completed' => 'info', 'rejected' => 'danger', 'cancelled' => 'secondary'] as $k => $cls): if ((int)$g['n_' . $k] > 0): ?><span class="badge text-bg-<?= $cls ?> me-1"><?= (int)$g['n_' . $k] ?> <?= $k ?></span><?php endif; endforeach; ?>
+      <?php foreach (['pending' => 'warning', 'approved' => 'success', 'rejected' => 'danger', 'cancelled' => 'secondary'] as $k => $cls): if ((int)$g['n_' . $k] > 0): ?><span class="badge text-bg-<?= $cls ?> me-1"><?= (int)$g['n_' . $k] ?> <?= $k ?></span><?php endif; endforeach; ?>
     </td>
     <td class="text-end"><a class="btn btn-sm btn-royal" href="<?= $link ?>">View services <i class="bi bi-arrow-right"></i></a></td>
   </tr>

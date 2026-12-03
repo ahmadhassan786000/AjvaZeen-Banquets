@@ -74,13 +74,13 @@
     }
   });
 
-  // Flash messages (success / error / warning) disappear after 3 seconds
+  // Flash messages (success / error / warning) disappear after 5 seconds
   document.querySelectorAll('.alert-dismissible').forEach((el) => {
     setTimeout(() => {
       if (!el.isConnected) return;
       if (window.bootstrap && bootstrap.Alert) bootstrap.Alert.getOrCreateInstance(el).close();
       else el.remove();
-    }, 3000);
+    }, 5000);
   });
 
   // After an action (form POST -> redirect back to the same page) return to the same scroll position, immediately.
