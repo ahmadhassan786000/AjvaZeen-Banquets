@@ -33,6 +33,5 @@ page_head('Website Settings', 'Branding, contact details, policies and pricing r
 <div class="col-lg-6"><div class="card mb-4"><div class="card-header">Pricing &amp; booking rules</div><div class="card-body row g-3">
   <?php foreach ($rules as $k => $r): ?><div class="col-md-6"><label class="form-label small" for="<?= $k ?>"><?= $r[0] ?></label><input type="number" class="form-control" id="<?= $k ?>" name="<?= $k ?>" min="<?= $r[1] ?>" max="<?= $r[2] ?>" value="<?= e(setting($k)) ?>" required></div><?php endforeach; ?></div></div>
   <div class="card"><div class="card-header">Policies</div><div class="card-body row g-3"><?php foreach ($long as $k => $l): ?><div class="col-12"><label class="form-label small" for="<?= $k ?>"><?= $l ?></label><textarea class="form-control" id="<?= $k ?>" name="<?= $k ?>" rows="3" maxlength="3000"><?= e(setting($k)) ?></textarea></div><?php endforeach; ?></div></div></div></div>
-<div class="alert alert-light border mt-4 small">API keys and database credentials are intentionally not editable here. Configure them in <code>app/config/local.php</code>.</div>
 <button class="btn btn-royal px-4">Save settings</button></form>
 <?php include APP_PATH . '/includes/footer.php';

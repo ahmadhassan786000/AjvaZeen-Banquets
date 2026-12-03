@@ -14,6 +14,13 @@
     });
     return { banquet_id: fixed ? fixed.value : bsel.value, guests: g('guests'), event_date: g('date'), start: g('start'), end: g('end'), package_id: g('package'), services };
   }
+  // "Choose one" categories: ticking an option un-ticks the others of that category in the same plan (current / what-if)
+  form.addEventListener('change', (ev) => {
+    const t = ev.target;
+    if (!t.matches || !t.matches('input[type=checkbox][data-group]') || !t.checked) return;
+    const p = t.name.split('_')[0];
+    form.querySelectorAll(`input[name^="${p}_svc["][data-group="${t.dataset.group}"]`).forEach((c) => { if (c !== t) c.checked = false; });
+  }, true);
   const row = (l, a, b, cls) => `<tr class="${cls || ''}"><td>${l}</td><td class="text-end">${a}</td><td class="text-end">${b}</td></tr>`;
 
   const run = AZ.debounce(async () => {

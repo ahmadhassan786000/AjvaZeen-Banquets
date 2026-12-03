@@ -19,7 +19,7 @@ if (is_post()) {
     } elseif ($act === 'password') {
         $cur = isset($_POST['current_password']) ? (string)$_POST['current_password'] : ''; $np = isset($_POST['password']) ? (string)$_POST['password'] : ''; $cf = isset($_POST['confirm_password']) ? (string)$_POST['confirm_password'] : '';
         if (!password_verify($cur, $row['password_hash'])) $perr[] = 'Current password is incorrect.';
-        if (!v_password($np)) $perr[] = 'New password must be at least 8 characters with letters and numbers.';
+        if ($pe = v_password($np)) $perr[] = $pe;
         if ($np !== $cf) $perr[] = 'New passwords do not match.';
         if (!$perr) { db_exec('UPDATE users SET password_hash=? WHERE id=?', 'si', array(password_hash($np, PASSWORD_DEFAULT), $cu['id'])); session_regenerate_id(true); flash('success', 'Password changed.'); redirect($profile_route); }
     }

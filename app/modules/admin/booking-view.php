@@ -28,12 +28,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             db_exec("UPDATE bookings SET status = 'completed' WHERE id = ?", [$id]);
         } else {
             db_exec("UPDATE bookings SET status = ?, cancellation_reason = ? WHERE id = ?", [$new, $note ?: null, $id]);
+            if (booking_is_closed($new)) booking_cancel_cleanup($id);   // its convenience requests are cancelled too
         }
         mysqli_commit($conn);
-        $msg = ['confirmed' => 'Your booking ' . $b['reference'] . ' is confirmed. Please pay the advance to secure it.', 'rejected' => 'Your booking ' . $b['reference'] . ' could not be accepted.' . ($note ? ' Reason: ' . $note : ''),
+        $refund = booking_is_closed($new) ? refund_open_for_booking($id) : null;   // customer is asked for bank details when money was paid
+        $msg = ['confirmed' => 'Your booking ' . $b['reference'] . ' is confirmed. You can now pay the advance (' . money($b['advance_required']) . ') in Payments to secure it.', 'rejected' => 'Your booking ' . $b['reference'] . ' could not be accepted.' . ($note ? ' Reason: ' . $note : ''),
                 'cancelled' => 'Your booking ' . $b['reference'] . ' was cancelled.' . ($note ? ' Reason: ' . $note : ''), 'completed' => 'Your event ' . $b['reference'] . ' is completed. Please share your feedback!'][$new];
-        notify($b['user_id'], 'Booking ' . $new, $msg, $new === 'completed' ? 'customer/feedback' : 'customer/booking/' . $id, in_array($new, ['confirmed', 'completed'], true) ? 'success' : 'warning');
-        flash('success', 'Booking marked ' . $new . '.');
+        notify($b['user_id'], 'Booking ' . $new, $msg, $new === 'completed' ? 'customer/feedback' : ($new === 'confirmed' ? 'customer/payments?booking=' . $id : 'customer/booking/' . $id), in_array($new, ['confirmed', 'completed'], true) ? 'success' : 'warning');
+        flash('success', 'Booking marked ' . $new . '.' . ($refund ? ' ' . money(booking_amount_paid($id)) . ' was paid, so a refund request was opened and the customer was asked for bank details.' : ''));
     } catch (Throwable $ex) {
         mysqli_rollback($conn);
         flash('danger', $ex instanceof RuntimeException ? $ex->getMessage() : 'Could not update the booking.');
@@ -41,7 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     redirect('admin/booking/' . $id);
 }
-$items = load_booking_items($id);
+$bookingItems = load_booking_items($id);   // not $items: admin-sidebar.php uses that name for its menu
 $payments = db_all("SELECT * FROM payments WHERE booking_id = ? ORDER BY created_at DESC", [$id]);
 $paid = booking_amount_paid($id);
 $page_title = 'Booking ' . $b['reference']; $layout = 'admin';
@@ -56,13 +58,13 @@ page_head('Booking ' . $b['reference'], $b['banquet_name'] . ' - ' . fmt_date($b
   <div class="card mb-4"><div class="card-header">Services</div><div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Item</th><th>Qty</th><th>Unit</th><th class="text-end">Total</th></tr></thead><tbody>
     <tr><td>Banquet charges</td><td>1</td><td><?= money($b['banquet_total']) ?></td><td class="text-end"><?= money($b['banquet_total']) ?></td></tr>
     <?php if ($b['package_name']): ?><tr><td>Package: <?= e($b['package_name']) ?></td><td>1</td><td><?= money($b['package_charge']) ?></td><td class="text-end"><?= money($b['package_charge']) ?></td></tr><?php endif; ?>
-    <?php foreach ($items['services'] as $s): ?><tr><td><?= e($s['service_name']) ?> <?= $s['source'] === 'package' ? '<span class="badge bg-light text-dark">package</span>' : '' ?></td><td><?= (int)$s['quantity'] ?></td><td><?= money($s['unit_price']) ?></td><td class="text-end"><?= money($s['line_total']) ?></td></tr><?php endforeach; ?>
+    <?php foreach ($bookingItems["services"] as $s): ?><tr><td><?= e($s['service_name']) ?> <?= $s['source'] === 'package' ? '<span class="badge bg-light text-dark">package</span>' : '' ?></td><td><?= (int)$s['quantity'] ?></td><td><?= money($s['unit_price']) ?></td><td class="text-end"><?= money($s['line_total']) ?></td></tr><?php endforeach; ?>
     <?php if ($b['discount_amount'] > 0): ?><tr class="text-success"><td>Bulk discount</td><td></td><td></td><td class="text-end">- <?= money($b['discount_amount']) ?></td></tr><?php endif; ?>
-    <?php foreach ($items['convenience'] as $c): ?><tr><td><?= e($c['service_name']) ?> <?= status_badge($c['status']) ?></td><td><?= (int)$c['quantity'] ?></td><td><?= $c['is_quotation'] && $c['line_total'] == 0 ? 'Quote pending' : money($c['unit_price']) ?></td><td class="text-end"><?= money($c['line_total']) ?></td></tr><?php endforeach; ?>
+    <?php foreach ($bookingItems["convenience"] as $c): ?><tr><td><?= e($c['service_name']) ?> <?= status_badge($c['status']) ?></td><td><?= (int)$c['quantity'] ?></td><td><?= $c['is_quotation'] && $c['line_total'] == 0 ? 'Quote pending' : money($c['unit_price']) ?></td><td class="text-end"><?= money($c['line_total']) ?></td></tr><?php endforeach; ?>
   </tbody></table></div><div class="card-footer text-end"><a href="<?= url('admin/convenience') ?>" class="small">Manage convenience requests</a></div></div>
   <div class="card"><div class="card-header">Payments</div><div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Date</th><th>Method</th><th>Ref</th><th>Amount</th><th>Status</th></tr></thead><tbody>
     <?php foreach ($payments as $p): ?><tr><td><?= fmt_datetime($p['created_at']) ?></td><td><?= e(ucwords(str_replace('_', ' ', $p['method']))) ?></td><td><?= e($p['transaction_ref'] ?: '-') ?></td><td><?= money($p['amount']) ?></td><td><?= status_badge($p['status']) ?></td></tr><?php endforeach; ?>
-    <?php if (!$payments): ?><tr><td colspan="5" class="text-muted">No payments.</td></tr><?php endif; ?></tbody></table></div><div class="card-footer text-end"><a href="<?= url('admin/payments?ref=' . urlencode($b['reference'])) ?>" class="small">Verify payments</a></div></div>
+    <?php if (!$payments): ?><tr><td colspan="5" class="text-muted">No payments.</td></tr><?php endif; ?></tbody></table></div><div class="card-footer d-flex flex-wrap justify-content-between gap-2"><span class="small"><?php $rf = refund_for_booking($id); if ($rf) echo 'Refund: ' . refund_badge($rf['status']); ?></span><a href="<?= url('admin/payments?booking=' . $id) ?>" class="small"><?= ($rf ?? null) ? 'Manage payments &amp; refund' : 'Manage payments' ?></a></div></div>
 </div>
 <div class="col-lg-4">
   <div class="card mb-4"><div class="card-header">Amounts</div><div class="card-body">

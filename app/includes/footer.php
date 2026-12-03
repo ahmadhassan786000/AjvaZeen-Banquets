@@ -47,6 +47,7 @@
 <script>window.AZ = { base: <?= json_encode(BASE_URL) ?>, loggedIn: <?= is_logged_in() ? 'true' : 'false' ?>, area: <?= json_encode($layout) ?> };</script>
 <script src="<?= asset('js/main.js') ?>"></script>
 <script src="<?= asset('js/validation.js') ?>"></script>
+<?php if ($layout === 'admin'): ?><script src="<?= asset('js/admin.js') ?>"></script><?php endif; ?>
 <?php foreach (($page_scripts ?? []) as $s): ?><script src="<?= asset('js/' . $s) ?>"></script><?php endforeach; ?>
 </body>
 </html>

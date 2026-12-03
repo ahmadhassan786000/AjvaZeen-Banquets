@@ -2,11 +2,11 @@
 $r = $ROUTE_NAME ?? '';
 $newContact = (int)db_val("SELECT COUNT(*) FROM contact_messages WHERE status = 'new'");
 $openComplaints = (int)db_val("SELECT COUNT(*) FROM complaints WHERE status = 'open'");
-$pendingPay = (int)db_val("SELECT COUNT(*) FROM payments WHERE status = 'pending'");
+$pendingPay = (int)db_val("SELECT COUNT(*) FROM payments WHERE status = 'pending'") + (int)db_val("SELECT COUNT(*) FROM refunds WHERE status = 'requested'");   // payments to verify + refunds to send
 $pendingBk = (int)db_val("SELECT COUNT(*) FROM bookings WHERE status = 'pending'");
 $unreadMsgs = (int)db_val("SELECT COUNT(*) FROM messages WHERE sender_role = 'customer' AND is_read = 0");
 $pendingFb = (int)db_val("SELECT COUNT(*) FROM feedback WHERE status = 'pending'");
-$pendingConv = (int)db_val("SELECT COUNT(*) FROM booking_convenience_services WHERE status = 'pending'");
+$pendingConv = (int)db_val("SELECT COUNT(DISTINCT booking_id) FROM booking_convenience_services WHERE status = 'pending'");
 $items = [
  ['admin/dashboard','bi-grid-1x2','Dashboard'], ['admin/banquets','bi-buildings','Banquet Management'], ['admin/bookings','bi-calendar-check','Booking Management', $pendingBk],
  ['admin/customers','bi-people','Customer Management'], ['admin/services','bi-stars','Service Management'], ['admin/packages','bi-box2-heart','Package Management'], ['admin/categories','bi-tags','Category Management'],

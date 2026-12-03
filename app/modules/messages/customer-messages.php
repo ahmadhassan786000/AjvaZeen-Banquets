@@ -40,5 +40,4 @@ include APP_PATH . '/includes/chat-ui.php';
   </div>
   <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button class="btn btn-royal" type="submit">Send</button></div>
 </form></div></div>
-<?php if (!$cid && !$chatCfg['convs']): ?><script>window.addEventListener('load', function () { var m = document.getElementById('newMsgModal'); if (m && window.bootstrap) bootstrap.Modal.getOrCreateInstance(m).show(); });</script><?php endif; ?>
 <?php include APP_PATH . '/includes/footer.php';

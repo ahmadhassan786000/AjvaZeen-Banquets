@@ -24,7 +24,7 @@ if (is_post()) {
 }
 $page_js = array('booking.js');
 include APP_PATH . '/includes/header.php'; ?>
-<?php foreach ($err as $x) echo '<div class="alert alert-danger py-2">' . e($x) . '</div>'; ?>
+<?php foreach ($err as $x) echo '<div class="alert alert-danger alert-dismissible fade show py-2" role="alert">' . e($x) . '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>'; ?>
 <div class="stepper no-print"><?php foreach (array('Banquet', 'Event', 'Contact', 'Services', 'Convenience', 'Cost', 'Submit') as $i => $s) echo '<div class="st">' . ($i + 1) . '. ' . $s . '</div>'; ?></div>
 <form method="post" id="bookingForm" class="card"><div class="card-body p-4"><?= csrf_field() ?><input type="hidden" name="package_id" value="<?= (int)$in['package_id'] ?>">
  <div class="step-pane"><h4 class="font-serif">Step 1: Select Banquet</h4>
@@ -45,7 +45,7 @@ include APP_PATH . '/includes/header.php'; ?>
  <div class="step-pane"><h4 class="font-serif">Step 4: Select Services</h4><?php if ($in['package_id']) echo '<div class="alert alert-info py-2 small">Starting from a package. Keep all its services selected to keep the package discount.</div>'; echo render_service_picker($in['svc']); ?></div>
  <div class="step-pane"><h4 class="font-serif">Step 5: Add Convenience Services</h4><p class="small text-muted">Services marked "Quotation" are priced by the admin after your request and are not in the estimate.</p><?= render_conv_picker($in['conv'], $notes) ?></div>
  <div class="step-pane"><h4 class="font-serif">Step 6: Review Cost</h4><div id="priceBox" class="mb-2">Calculating…</div></div>
- <div class="step-pane"><h4 class="font-serif">Step 7: Submit Reservation</h4><p>Your request will be <strong>pending</strong> until the AjvaZeen team reviews and confirms it. The date is not held until confirmation. Prices shown are estimates; the final amount is confirmed by the team.</p>
+ <div class="step-pane"><h4 class="font-serif">Step 7: Submit Reservation</h4><p>Your request will be <strong>pending</strong> until the AjwaZeen team reviews and confirms it. The date is not held until confirmation. Prices shown are estimates; the final amount is confirmed by the team.</p>
   <div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="agree" required><label class="form-check-label" for="agree">I agree to the <a href="<?= e(url('terms')) ?>" target="_blank">Terms &amp; Conditions</a> and cancellation policy.</label></div></div>
  <div class="d-flex justify-content-between mt-4 no-print"><button type="button" id="prevBtn" class="btn btn-outline-royal">&larr; Back</button><button type="button" id="nextBtn" class="btn btn-royal">Next &rarr;</button><button type="submit" id="submitBtn" class="btn btn-gold d-none">Submit Reservation</button></div>
 </div></form>

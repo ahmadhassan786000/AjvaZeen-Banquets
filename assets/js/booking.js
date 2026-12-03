@@ -7,8 +7,6 @@
   let cur = 1, lastEst = null;
   const $ = (s) => form.querySelector(s);
   const draftKey = `az_reservation_draft_${form.dataset.userId}`;
-  const workspace = document.getElementById('reservationWorkspace');
-  const resumePrompt = document.getElementById('resumeDraftPrompt');
   let draftActive = true;
 
   function removeDraft() {
@@ -31,12 +29,11 @@
       removeDraft();
     }
   }
-  if (savedDraft) {
-    draftActive = false;
-    workspace.classList.add('d-none');
-    resumePrompt.classList.remove('d-none');
-    resumePrompt.classList.add('d-flex');
-  }
+  // Arriving from "Book this banquet", a package link or the Custom Services builder is an explicit new start
+  try {
+    const q = new URLSearchParams(location.search);
+    if (q.has('banquet') || q.has('package') || sessionStorage.getItem('az_builder')) savedDraft = null;
+  } catch (e) { /* ignore */ }
 
   function persistDraft() {
     if (!draftActive) return;
@@ -91,19 +88,12 @@
     refresh();
   }
 
-  document.getElementById('resumeDraftBtn').addEventListener('click', () => {
-    resumePrompt.classList.add('d-none');
-    resumePrompt.classList.remove('d-flex');
-    workspace.classList.remove('d-none');
-    restoreDraft(savedDraft);
-  });
-  document.getElementById('newReservationBtn').addEventListener('click', () => {
+  // "Start new" (top right): throw the saved draft away and begin again from step 1
+  const startNew = document.getElementById('startNewBtn');
+  if (startNew) startNew.addEventListener('click', () => {
+    draftActive = false;
     removeDraft();
-    draftActive = true;
-    resumePrompt.classList.add('d-none');
-    resumePrompt.classList.remove('d-flex');
-    workspace.classList.remove('d-none');
-    show(form.querySelector('input[name=banquet_id]:checked') && new URLSearchParams(location.search).get('banquet') ? 2 : 1);
+    window.location.href = window.location.pathname;
   });
 
   function show(n) {
@@ -134,11 +124,30 @@
   function applyPackage() {
     const pk = form.querySelector('input[name=package_id]:checked');
     const ids = pk && pk.dataset.services ? pk.dataset.services.split(',') : [];
-    form.querySelectorAll('.svc-check').forEach((c) => {
+    const all = [...form.querySelectorAll('.svc-check')];
+    all.forEach((c) => {
       const inc = ids.includes(c.dataset.id), row = c.closest('.svc-row');
       if (inc) { c.checked = true; c.disabled = true; row.classList.add('included'); } else { if (c.disabled) c.checked = false; c.disabled = false; row.classList.remove('included'); }
     });
+    lockSingleGroups(all);
   }
+
+  // "Choose one" categories: when the package already includes an option from the group, the other options are locked
+  function lockSingleGroups(all) {
+    const locked = new Set(all.filter((c) => c.dataset.group && c.classList.contains('svc-check') && c.closest('.svc-row').classList.contains('included')).map((c) => c.dataset.group));
+    all.forEach((c) => {
+      if (!c.dataset.group || !locked.has(c.dataset.group) || c.closest('.svc-row').classList.contains('included')) return;
+      c.checked = false; c.disabled = true; c.closest('.svc-row').classList.add('group-locked');
+    });
+    all.forEach((c) => { if (!c.disabled || c.closest('.svc-row').classList.contains('included')) c.closest('.svc-row').classList.remove('group-locked'); });
+  }
+
+  // choosing an option in a "choose one" category un-ticks the others in the same category
+  form.addEventListener('change', (ev) => {
+    const t = ev.target;
+    if (!t.matches || !t.matches('.svc-check[data-group]') || !t.checked) return;
+    form.querySelectorAll('.svc-check[data-group="' + t.dataset.group + '"]').forEach((c) => { if (c !== t && !c.disabled) c.checked = false; });
+  });
 
   const refresh = AZ.debounce(async function (immediate) {
     const sel = selection();
@@ -202,6 +211,7 @@
   } catch (e) { /* ignore */ }
 
   applyPackage(); capHint();
-  if (!savedDraft) show(form.querySelector('input[name=banquet_id]:checked') && new URLSearchParams(location.search).get('banquet') ? 2 : 1);
+  if (savedDraft) restoreDraft(savedDraft);   // reopen exactly where the customer left off
+  else show(form.querySelector('input[name=banquet_id]:checked') && new URLSearchParams(location.search).get('banquet') ? 2 : 1);
   refresh();
 })();

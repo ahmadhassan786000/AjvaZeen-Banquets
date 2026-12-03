@@ -1,6 +1,6 @@
 <?php
 /*
- * AjvaZeen pricing engine - PHP is the single source of truth for every price.
+ * AjwaZeen pricing engine - PHP is the single source of truth for every price.
  *
  * Estimated cost =
  *     banquet charge  (base price + extra-hour charge + weekend surcharge)
@@ -12,6 +12,17 @@
  */
 
 // Cleans a posted selection array into [id => qty]
+/**
+ * A service category is either "single" (customer picks ONE option, e.g. a catering menu) or
+ * "multiple" (every item is independent, e.g. extra equipment). Falls back to a sensible default by
+ * name when the selection_mode column has not been added to the database yet.
+ */
+function category_is_single($c) {
+    if (is_array($c) && isset($c['selection_mode'])) return $c['selection_mode'] === 'single';
+    $name = is_array($c) ? (string)($c['name'] ?? $c['category_name'] ?? '') : (string)$c;
+    return !in_array(strtolower($name), ['event equipment', 'equipment'], true) && $name !== '';
+}
+
 function clean_selection($raw, $maxItems = 60) {
     $out = [];
     if (!is_array($raw)) return $out;
@@ -102,6 +113,17 @@ function calc_estimate(array $in, $strict = false) {
         $subtotal += $line; $customCount++;
         $res['lines'][] = ['service_id' => $sid, 'name' => $s['name'], 'category' => $s['category_name'], 'qty' => $q, 'unit_price' => (float)$s['price'], 'line_total' => $line, 'source' => 'custom', 'pricing_type' => $s['pricing_type']];
     }
+    // "Choose one" categories: only one option may be selected (a package that already includes one counts as that choice)
+    $perCat = [];
+    foreach (db_all("SELECT s.id AS sid, c.* FROM services s JOIN service_categories c ON c.id = s.category_id WHERE s.id IN (" . implode(',', array_map('intval', array_merge($includedIds, array_keys(clean_selection($in['services'] ?? []))) ?: [0])) . ")") as $r) {
+        if (!category_is_single($r)) continue;
+        $isInc = in_array((int)$r['sid'], $includedIds, true);
+        $perCat[$r['id']]['name'] = $r['name'];
+        $perCat[$r['id']]['inc'] = ($perCat[$r['id']]['inc'] ?? 0) + ($isInc ? 1 : 0);
+        $perCat[$r['id']]['sel'] = ($perCat[$r['id']]['sel'] ?? 0) + ($isInc ? 0 : 1);
+    }
+    foreach ($perCat as $pc) if (min(1, $pc['inc']) + $pc['sel'] > 1) $res['errors'][] = 'Please choose only one option in ' . $pc['name'] . '.';
+
     $discPct = ($customCount >= (int)setting('bulk_discount_min_services', 4)) ? (float)setting('bulk_discount_percent', 5) : 0;
     $discount = round($subtotal * $discPct / 100);
     $servicesTotal = $subtotal - $discount;

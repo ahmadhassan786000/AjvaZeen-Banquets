@@ -1,4 +1,4 @@
-/* AjvaZeen - shared JS helpers */
+/* AjwaZeen - shared JS helpers */
 (function () {
   'use strict';
   const csrf = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
@@ -83,6 +83,29 @@
     }, 3000);
   });
 
+  // After an action (form POST -> redirect back to the same page) return to the same scroll position, immediately.
+  // The message itself floats on screen (see .flash-stack) and disappears by itself without moving the page.
+  (function () {
+    const KEY = 'az_scroll';
+    let y = window.scrollY, touched = false;
+    window.addEventListener('scroll', () => { if (!document.body.classList.contains('swal2-shown')) y = window.scrollY; }, { passive: true });
+    ['wheel', 'touchstart', 'keydown'].forEach((ev) => window.addEventListener(ev, () => { touched = true; }, { passive: true, once: true }));
+    document.addEventListener('submit', (e) => {
+      const f = e.target;
+      if (!f || f.tagName !== 'FORM' || String(f.method).toLowerCase() !== 'post' || f.hasAttribute('data-no-scroll-restore')) return;
+      try { sessionStorage.setItem(KEY, JSON.stringify({ p: location.pathname, y: y, t: Date.now() })); } catch (err) {}
+    });
+    let saved = null;
+    try { saved = JSON.parse(sessionStorage.getItem(KEY) || 'null'); sessionStorage.removeItem(KEY); } catch (err) {}
+    if (saved && saved.p === location.pathname && saved.y > 0 && Date.now() - saved.t < 30000) {
+      const go = () => { if (!touched) window.scrollTo(0, saved.y); };
+      go();                                                    // right now, before anything is painted further down
+      document.addEventListener('DOMContentLoaded', go);
+      window.addEventListener('load', go);                     // fonts / images can change the page height
+      setTimeout(go, 200);
+    }
+  })();
+
   // Mobile sidebar
   const sideToggle = document.getElementById('sideToggle'), sideNav = document.getElementById('sideNav');
   if (sideToggle && sideNav) {
@@ -97,6 +120,7 @@
     const r = await AZ.api('notifications', null, 'GET');
     if (!r || !r.ok) return;
     bell.textContent = r.unread > 99 ? '99+' : r.unread; bell.hidden = r.unread < 1;
+    document.querySelectorAll('.notif-count-m').forEach((m) => { m.textContent = r.unread > 99 ? '99+' : r.unread; m.hidden = r.unread < 1; });
     list.innerHTML = r.items.length ? r.items.map((n) =>
       `<a class="notif-item ${n.is_read == 0 ? 'unread' : ''}" href="${AZ.esc(n.link ? AZ.url(n.link) : '#')}" data-id="${n.id}"><strong class="small">${AZ.esc(n.title)}</strong><div class="small">${AZ.esc(n.message)}</div><small>${AZ.esc(n.ago)}</small></a>`).join('')
       : '<div class="p-3 text-muted small">You have no notifications yet.</div>';

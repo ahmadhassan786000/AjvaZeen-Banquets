@@ -42,7 +42,7 @@ $imgs = $id ? db_all('SELECT * FROM banquet_images WHERE banquet_id=? ORDER BY i
 $facs = $id ? implode(', ', array_column(db_all('SELECT facility FROM banquet_facilities WHERE banquet_id=? ORDER BY id', 'i', array($id)), 'facility')) : (is_post() ? post('facilities') : '');
 $myTypes = $id ? array_map('intval', array_column(db_all('SELECT category_id FROM banquet_event_types WHERE banquet_id=?', 'i', array($id)), 'category_id')) : array();
 $blocks = $id ? db_all('SELECT * FROM banquet_availability WHERE banquet_id=? ORDER BY blocked_date', 'i', array($id)) : array();
-include APP_PATH . '/includes/header.php'; foreach ($err as $x) echo '<div class="alert alert-danger py-2">' . e($x) . '</div>'; ?>
+include APP_PATH . '/includes/header.php'; foreach ($err as $x) echo '<div class="alert alert-danger alert-dismissible fade show py-2" role="alert">' . e($x) . '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>'; ?>
 <form method="post" enctype="multipart/form-data" class="card mb-4"><div class="card-body"><?= csrf_field() ?><div class="row g-3">
  <div class="col-md-8"><label class="form-label">Name</label><input name="name" class="form-control" required value="<?= e($v['name']) ?>"></div>
  <div class="col-md-4 d-flex align-items-end"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="is_active" id="act" value="1"<?= checked($v['is_active']) ?>><label class="form-check-label" for="act">Active (visible publicly)</label></div></div>

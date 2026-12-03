@@ -28,7 +28,7 @@ page_banner('Contact Us', 'We are happy to help with your event');
 <section class="section"><div class="container"><div class="row g-4">
   <div class="col-lg-7"><div class="card p-4">
     <h2 class="h4 font-display">Send us a message</h2>
-    <?php foreach ($errors as $er): ?><div class="alert alert-danger py-2"><?= e($er) ?></div><?php endforeach; ?>
+    <?php foreach ($errors as $er): ?><div class="alert alert-danger alert-dismissible fade show py-2" role="alert"><?= e($er) ?><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div><?php endforeach; ?>
     <form method="post" class="needs-validation" novalidate data-once><?= csrf_field() ?>
       <div class="d-none"><input name="website" tabindex="-1" autocomplete="off"></div>
       <div class="row g-3">

@@ -28,12 +28,12 @@ include APP_PATH . '/includes/header.php';
   <?php if (!$user): ?>
     <div class="alert alert-danger">This reset link is invalid or has expired.</div>
     <a class="btn btn-royal w-100" href="<?= url('forgot-password') ?>">Request a new link</a>
-  <?php else: foreach ($errors as $er): ?><div class="alert alert-danger py-2"><?= e($er) ?></div><?php endforeach; ?>
-    <form method="post" class="needs-validation" novalidate>
+  <?php else: foreach ($errors as $er): ?><div class="alert alert-danger alert-dismissible fade show py-2" role="alert"><?= e($er) ?><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div><?php endforeach; ?>
+    <form method="post" class="login-form needs-validation" novalidate>
       <?= csrf_field() ?>
-      <div class="mb-3"><label class="form-label" for="password">New password</label><input type="password" class="form-control" id="password" name="password" minlength="8" required></div>
-      <div class="mb-3"><label class="form-label" for="cp">Confirm password</label><input type="password" class="form-control" id="cp" name="confirm_password" data-match="#password" required></div>
-      <button class="btn btn-royal w-100" type="submit">Update password</button>
+      <div class="login-field"><label class="form-label" for="password">New password</label><div class="login-input-wrap"><i class="bi bi-lock" aria-hidden="true"></i><input type="password" class="form-control" id="password" name="password" minlength="8" required placeholder="At least 8 characters"></div><div class="invalid-feedback">Password must be at least 8 characters.</div></div>
+      <div class="login-field"><label class="form-label" for="cp">Confirm password</label><div class="login-input-wrap"><i class="bi bi-shield-lock" aria-hidden="true"></i><input type="password" class="form-control" id="cp" name="confirm_password" data-match="#password" required placeholder="Repeat your password"></div><div class="invalid-feedback">Passwords must match.</div></div>
+      <button class="btn btn-royal login-submit" type="submit">Update password</button>
     </form>
   <?php endif; ?>
 </div>

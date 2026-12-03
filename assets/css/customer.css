@@ -26,6 +26,8 @@
 .choice-input:checked + .choice-card { border-color: var(--az-purple); background: var(--az-lavender-soft); box-shadow: 0 0 0 3px rgba(75,29,143,.12); }
 .svc-row { display: flex; align-items: center; gap: .8rem; padding: .7rem .9rem; border: 1px solid var(--az-line); border-radius: 14px; background: #fff; margin-bottom: .5rem; }
 .svc-row.included { background: #f1ecfa; opacity: .85; }
+.svc-row.group-locked { opacity: .5; background: #f7f5fb; }
+.svc-row.group-locked::after { content: "Another option in this category is already included"; font-size: .72rem; color: var(--az-muted); }
 .sticky-summary { position: sticky; top: 84px; }
 @media (max-width: 991.98px) {
   .side-nav { transform: translateX(-100%); }
@@ -120,3 +122,24 @@ body.layout-customer .customer-content { flex: 1 0 auto; max-width: 1240px; padd
 .chat-shell.has-conv .chat-blank { display: none; }
 .chat-head-text { min-width: 0; } .chat-head-text strong, .chat-head-text small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
 .chat-input textarea { overflow-y: hidden; }
+
+/* Mobile menu: only the menu button sits in the bar, everything else is inside it */
+.avatar-md { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,255,255,.6); flex: none; }
+@media (max-width: 991.98px) {
+  .customer-nav .container { flex-wrap: wrap; }
+  .customer-nav .navbar-toggler { border: 1px solid rgba(255,255,255,.3); border-radius: 12px; width: 44px; height: 44px; padding: 0; font-size: 1.7rem; line-height: 1; display: grid; place-items: center; margin-left: auto; }
+  .customer-nav .navbar-toggler:focus { box-shadow: 0 0 0 .15rem rgba(201,162,79,.45); }
+  .customer-nav .navbar-collapse { max-height: calc(100vh - 86px); overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .customer-nav .navbar-nav .nav-link { padding: .7rem .9rem !important; display: flex; align-items: center; }
+  .customer-nav .navbar-nav .nav-link.dropdown-toggle { justify-content: space-between; }
+  .customer-nav .navbar-nav .nav-link.active { box-shadow: inset 3px 0 0 var(--az-gold); }
+  .customer-nav .navbar-nav .dropdown-menu { background: rgba(255,255,255,.08); border: 0; box-shadow: none; margin: .2rem 0 .4rem .9rem; padding: .25rem; }
+  .customer-nav .navbar-nav .dropdown-item { color: #eadffc; }
+  .customer-nav .navbar-nav .dropdown-item:hover, .customer-nav .navbar-nav .dropdown-item.active { background: rgba(255,255,255,.16); color: #fff; }
+  .customer-nav .mobile-account { margin-top: .6rem; padding-top: .8rem; border-top: 1px solid rgba(255,255,255,.18); }
+  .customer-nav .mobile-user { display: flex; align-items: center; gap: .75rem; padding: .2rem .9rem .7rem; color: #fff; }
+  .customer-nav .mobile-user small { color: #cdbbec; word-break: break-all; }
+  .customer-nav .mobile-sep { height: 1px; background: rgba(255,255,255,.14); margin: .4rem .9rem; }
+  .customer-nav .mobile-logout { color: #ffb4b4 !important; }
+  .customer-nav .mobile-account .count-pill { margin-left: .5rem; }
+}

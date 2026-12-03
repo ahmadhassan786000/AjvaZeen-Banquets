@@ -4,7 +4,7 @@ $nav = ['' => 'Home', 'banquets' => 'Banquets', 'services' => 'Services', 'packa
 ?>
 <nav class="navbar navbar-expand-lg public-nav sticky-top">
   <div class="container">
-    <a class="navbar-brand" href="<?= url() ?>"><?= site_logo_html() ?></a>
+    <a class="navbar-brand" href="<?= url() ?>"><?= site_logo_html(true) ?></a>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#pubNav" aria-controls="pubNav" aria-expanded="false" aria-label="Toggle navigation"><i class="bi bi-list"></i></button>
     <div class="collapse navbar-collapse" id="pubNav">
       <ul class="navbar-nav mx-auto mb-2 mb-lg-0">

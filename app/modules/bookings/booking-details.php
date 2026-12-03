@@ -13,20 +13,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $reason = mb_substr(post('reason', 'Cancelled by customer'), 0, 250);
             db_exec("UPDATE bookings SET status = 'cancelled', cancellation_reason = ? WHERE id = ? AND user_id = ?", [$reason, $id, $user['id']]);
+            booking_cancel_cleanup($id);
             notify_admins('Booking cancelled', $b['reference'] . ' was cancelled by ' . $b['customer_name'], 'admin/booking/' . $id, 'warning');
             notify($user['id'], 'Booking cancelled', 'Your booking ' . $b['reference'] . ' has been cancelled.', 'customer/booking/' . $id, 'info');
-            flash('success', 'Booking cancelled.');
+            $refund = refund_open_for_booking($id, true);
+            flash('success', 'Booking cancelled.' . ($refund ? ' Please open Payments and submit your bank details to receive your refund.' : ''));
         }
         redirect('customer/booking/' . $id);
     }
 }
 $items = load_booking_items($id);
 $payments = db_all("SELECT * FROM payments WHERE booking_id = ? ORDER BY created_at DESC", [$id]);
-$paid = booking_amount_paid($id); $balance = booking_balance($b);
+$paid = booking_amount_paid($id); $balance = booking_is_closed($b['status']) ? 0 : booking_balance($b); $refund = booking_is_closed($b['status']) ? refund_for_booking($id) : null;
 $page_title = 'Booking ' . $b['reference']; $layout = 'customer';
 include APP_PATH . '/includes/header.php';
 page_head('Booking ' . $b['reference'], $b['banquet_name'], '<a class="btn btn-outline-royal me-1" target="_blank" href="' . url('customer/booking/' . $id . '/print') . '"><i class="bi bi-printer"></i> Print / Save PDF</a><a class="btn btn-royal" href="' . url('customer/payments?booking=' . $id) . '"><i class="bi bi-credit-card"></i> Payments</a>');
 ?>
+<?php if ($refund && in_array($refund['status'], ['awaiting_details', 'requested', 'refunded'], true)): ?>
+<div class="alert alert-<?= $refund['status'] === 'refunded' ? 'success' : 'warning' ?> d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4" role="status"><span><i class="bi bi-cash-coin"></i> <strong>Refund:</strong> <?= e(REFUND_STATUS_LABELS[$refund['status']]) ?><?= $refund['status'] === 'awaiting_details' ? ' - please send your bank details so we can return ' . e(money($paid)) . '.' : '' ?></span><a class="btn btn-sm btn-royal" href="<?= url('customer/payments?booking=' . $id) ?>"><?= $refund['status'] === 'awaiting_details' ? 'Submit bank details' : 'View refund' ?></a></div>
+<?php endif; ?>
 <div class="row g-4">
 <div class="col-lg-8">
   <div class="card mb-4"><div class="card-header d-flex justify-content-between">Event details <?= status_badge($b['status']) ?></div><div class="card-body"><div class="row g-3 small">

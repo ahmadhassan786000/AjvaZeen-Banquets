@@ -25,7 +25,7 @@ $u = current_user();
 <?php if ($layout === 'public'): ?>
   <?php include APP_PATH . '/includes/' . (is_customer_logged_in() ? 'customer' : 'public') . '-navbar.php'; ?>
   <main>
-  <?php if (!empty($flash_in_content)): ?><?php else: ?><div class="container pt-3"><?php include APP_PATH . '/includes/alerts.php'; ?></div><?php endif; ?>
+  <?php if (empty($flash_in_content)): ?><div class="container"><?php include APP_PATH . '/includes/alerts.php'; ?></div><?php endif; ?>
 <?php elseif ($layout === 'auth'): ?>
   <main class="auth-wrap">
 <?php elseif ($layout === 'customer'): ?>

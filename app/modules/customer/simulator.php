@@ -62,6 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array(post('action'), ['apply', 
 
 $banquets = db_all("SELECT id, name, capacity, city FROM banquets WHERE status = 'active' ORDER BY name");
 $services = db_all("SELECT s.*, c.name AS category FROM services s JOIN service_categories c ON c.id = s.category_id WHERE s.is_active = 1 ORDER BY c.sort_order, s.price");
+$singleCats = []; foreach (db_all("SELECT * FROM service_categories") as $sc) if (category_is_single($sc)) $singleCats[(int)$sc['id']] = true;
 $packages = db_all("SELECT id, name FROM service_packages WHERE is_active = 1 ORDER BY price");
 
 // Baseline (A) values
@@ -99,10 +100,10 @@ page_head('Event Change Impact Simulator', 'Try changes and compare the old and 
       <?php endforeach; ?>
     </div></div></div>
     <div class="card"><div class="card-header">Services (catering, decoration, photography, sound, stage and more)</div><div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Service</th><th>Price</th><th class="text-center">Current</th><th class="text-center">What-if</th></tr></thead><tbody>
-      <?php $lastCat = ''; foreach ($services as $s): if ($lastCat !== $s['category']) { $lastCat = $s['category']; echo '<tr class="table-light"><td colspan="4"><strong>' . e($lastCat) . '</strong></td></tr>'; } ?>
+      <?php $lastCat = ''; foreach ($services as $s): if ($lastCat !== $s['category']) { $lastCat = $s['category']; echo '<tr class="table-light"><td colspan="4"><strong>' . e($lastCat) . '</strong>' . (isset($singleCats[(int)$s['category_id']]) ? ' <span class="badge bg-light text-muted fw-normal">Choose one</span>' : '') . '</td></tr>'; } ?>
         <tr><td class="small"><?= e($s['name']) ?></td><td class="small"><?= e(service_price_label($s)) ?></td>
           <?php foreach (['a', 'b'] as $p): $on = isset($A['svc'][(int)$s['id']]); ?>
-            <td class="text-center text-nowrap"><input type="checkbox" class="form-check-input sim-in" name="<?= $p ?>_svc[<?= $s['id'] ?>]" value="1" <?= $on ? 'checked' : '' ?> aria-label="<?= e($s['name']) ?> <?= $p === 'a' ? 'current' : 'what-if' ?>">
+            <td class="text-center text-nowrap"><input type="checkbox" class="form-check-input sim-in" name="<?= $p ?>_svc[<?= $s['id'] ?>]" value="1"<?= isset($singleCats[(int)$s['category_id']]) ? ' data-group="' . (int)$s['category_id'] . '"' : '' ?> <?= $on ? 'checked' : '' ?> aria-label="<?= e($s['name']) ?> <?= $p === 'a' ? 'current' : 'what-if' ?>">
               <?php if ($s['pricing_type'] === 'per_unit'): ?><input type="number" min="1" max="500" class="form-control form-control-sm d-inline-block sim-in" style="width:64px" name="<?= $p ?>_qty[<?= $s['id'] ?>]" value="<?= $on ? (int)$A['svc'][(int)$s['id']] : 1 ?>" aria-label="Quantity"><?php endif; ?></td>
           <?php endforeach; ?></tr>
       <?php endforeach; ?></tbody></table></div></div>

@@ -1,4 +1,4 @@
-# AjvaZeen Banquets - Apache configuration
+# AjwaZeen Banquets - Apache configuration
 Options -Indexes
 DirectoryIndex index.php
 

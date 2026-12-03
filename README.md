@@ -1,5 +1,5 @@
-# AjvaZeen Banquets
-**AjvaZeen: A Smart Banquet Reservation and Event Management System**
+# AjwaZeen Banquets
+**AjwaZeen: A Smart Banquet Reservation and Event Management System**
 *Plan Smart. Celebrate Beautifully.*
 
 A complete PHP 8 + MySQLi web application with a public website, a customer panel and an admin panel.
@@ -19,7 +19,7 @@ HTML5, CSS3, Bootstrap 5.3, Bootstrap Icons, JavaScript (Fetch API), PHP 8+, MyS
 
 ## 3. Folder structure
 ```
-AjvaZeen-Banquets/
+AjwaZeen-Banquets/
 ├── index.php  .htaccess  README.md        <- the ONLY files in the root
 ├── app/        config/ includes/ middleware/ helpers/ modules/
 ├── database/   ajvazeen.sql  seed-data.sql  schema-documentation.md
@@ -32,10 +32,10 @@ AjvaZeen-Banquets/
 XAMPP with **PHP 8.0+** (with `mysqli`, `curl`, `fileinfo`, `mbstring`), Apache with **mod_rewrite** and **AllowOverride All**, MySQL/MariaDB. An internet connection in the browser (Bootstrap, icons, Chart.js, SweetAlert2 and Google Fonts load from CDNs).
 
 ## 5. Installation (XAMPP)
-1. Copy the `AjvaZeen-Banquets` folder to `C:\xampp\htdocs\`.
+1. Copy the `AjwaZeen-Banquets` folder to `C:\xampp\htdocs\`.
 2. Start **Apache** and **MySQL** in the XAMPP control panel.
 3. Open `http://localhost/phpmyadmin` -> **Import** -> choose `database/ajvazeen.sql` -> Go. (It creates the `ajvazeen` database.)
-4. Open `http://localhost/AjvaZeen-Banquets/`.
+4. Open `http://localhost/AjwaZeen-Banquets/`.
 
 If your MySQL root user has a password, copy `app/config/local.example.php` to `app/config/local.php` and set `DB_PASS`.
 
@@ -52,9 +52,9 @@ Business settings (name, contacts, advance %, cancellation days, weekend surchar
 Create a free key at openweathermap.org and set `OPENWEATHER_API_KEY`. The app uses the 5-day / 3-hour forecast, so it only shows forecasts for about the next 5 days; later dates show "forecast not available yet". Without a key the page explains that weather is not configured. Risk rules are documented in `app/modules/weather/weather-service.php` and shown to users.
 
 ## 8. Default admin login
-`http://localhost/AjvaZeen-Banquets/admin/login`
-- Email: `admin@ajvazeen.local`
-- Password: `Admin@12345`  **<- change it immediately in Admin > Profile.**
+`http://localhost/AjwaZeen-Banquets/login` (admins and customers use the same login page)
+- Email: `admin@gmail.com`
+- Password: `12345678` 
 
 ## 9. Customers
 Visitors register at `/register` (always the *customer* role). Admin accounts can never be created from the public site.
@@ -62,6 +62,14 @@ Visitors register at `/register` (always the *customer* role). Admin accounts ca
 ## 10. Pricing rules (all calculated in PHP)
 `Total = banquet (base + extra hours + weekend surcharge) + package (fixed price + extra guests) + additional services - bulk discount + fixed-price convenience services`.
 Quotation-based convenience services count as Rs. 0 until the admin quotes them. Advance = configured % of the total. Remaining balance = confirmed amount (or estimate before confirmation) - **verified** payments. Sample prices in the seed data are placeholders; edit them in the admin panel.
+
+## 10b. Cancellations, refunds and payments (admin)
+- **Payments open only after the admin confirms the booking.** On a pending booking the customer sees "Waiting for confirmation" instead of the payment form (the server refuses it too), and the admin cannot verify or record a payment until the booking is confirmed. When the admin confirms, the customer is notified with the advance amount and a link to Payments.
+- When a booking is **cancelled or rejected** (by the admin or the customer), all of its convenience requests are cancelled automatically, so nothing is left waiting for approval.
+- If the customer had **verified payments**, a refund request is opened. The customer finds the cancelled booking in **Payments**, enters their bank details, and the admin sees them in **Payments -> order -> Refund**, sends the money and marks it as sent (reference, optional proof, optional note). The customer is notified at each step. The admin can also decline a refund with a reason.
+- **Admin > Payments** shows one row per order (with tabs: all / needs verification / refunds). Click an order to see only that order's payments and refund.
+- Flash messages float at the top of the screen and disappear after 3 seconds; after an action the page returns to the same scroll position.
+- Existing databases are upgraded automatically on the first page load (`app/helpers/schema.php`). The same SQL is in `database/migrations/` if you prefer to run it manually.
 
 ## 11. Known limitations (please read)
 - **Password reset e-mail:** works only when `MAIL_ENABLED` is true and PHP `mail()` is configured. Otherwise the page says so honestly, and admins can generate a temporary password in Admin > Customers.

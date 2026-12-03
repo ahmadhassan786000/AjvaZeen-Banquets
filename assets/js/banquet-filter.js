@@ -3,6 +3,12 @@
   'use strict';
   const form = document.getElementById('filterForm'); if (!form) return;
   const sort = document.getElementById('fs');
+  const filterBox = document.getElementById('filterBox');
+  const filtersOpen = document.getElementById('filtersOpen');
+  if (filterBox && filtersOpen) {
+    filterBox.addEventListener('shown.bs.collapse', () => { filtersOpen.value = '1'; });
+    filterBox.addEventListener('hidden.bs.collapse', () => { filtersOpen.value = '0'; });
+  }
   const submit = () => {
     // do not send empty values, so the address bar stays clean
     form.querySelectorAll('input, select').forEach((el) => { if (el.type !== 'checkbox' && el.value === '' || (el.name === 'min_rating' && el.value === '0')) el.disabled = true; });

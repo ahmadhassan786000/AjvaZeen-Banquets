@@ -15,7 +15,7 @@ if ($bid && $date) {
 }
 $page_title = 'Weather Alerts'; $layout = 'customer';
 include APP_PATH . '/includes/header.php';
-page_head('Weather Alerts', 'Forecast and risk check for your event date and banquet location');
+page_head('Weather Alerts', 'Forecast and risk check for your event date and banquet location. Forecasts come from OpenWeather and cover about the next five days. Risk levels follow fixed rules shown with every result.');
 ?>
 <div class="row g-4">
   <div class="col-lg-4"><form method="get" class="card p-3">
@@ -25,7 +25,7 @@ page_head('Weather Alerts', 'Forecast and risk check for your event date and ban
     <div class="row g-2 mb-3"><div class="col-6"><label class="form-label" for="ws">From</label><input type="time" class="form-control" id="ws" name="start" value="<?= e($start) ?>"></div><div class="col-6"><label class="form-label" for="we">To</label><input type="time" class="form-control" id="we" name="end" value="<?= e($end) ?>"></div></div>
     <button class="btn btn-royal" type="submit">Check weather</button>
   </form>
-  <div class="small text-muted mt-3">Forecasts come from OpenWeather and cover about the next five days. Risk levels follow fixed rules shown with every result.</div></div>
+  </div>
   <div class="col-lg-8">
     <?php if (!$w): ?><div class="card"><div class="empty-state"><i class="bi bi-cloud-sun"></i>Choose a banquet and a date to see the forecast.</div></div>
     <?php elseif ($w['status'] !== 'ok'): ?>

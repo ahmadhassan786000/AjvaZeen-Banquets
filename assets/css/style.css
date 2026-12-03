@@ -1,4 +1,4 @@
-/* AjvaZeen Banquets - shared design tokens & components */
+/* AjwaZeen Banquets - shared design tokens & components */
 :root {
   --az-purple: #4b1d8f;
   --az-purple-deep: #2d1166;
@@ -82,3 +82,22 @@ a:hover { color: var(--az-purple-deep); }
 .risk-low { background: #e6f6ec; color: #17653a; } .risk-moderate { background: #fff4d6; color: #7a5500; } .risk-high { background: #fde4e4; color: #9b1c1c; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 @media print { .no-print, .side-nav, .topbar, .site-footer, .public-nav { display: none !important; } .app-main { margin: 0 !important; } body { background: #fff; } .card { box-shadow: none; } }
+
+/* ---- Flash messages float over the page, so they are visible at any scroll position ---- */
+.flash-stack { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); width: min(560px, calc(100vw - 24px)); z-index: 1075; display: flex; flex-direction: column; gap: .5rem; pointer-events: none; }
+.flash-stack .alert { pointer-events: auto; margin: 0; padding-right: 2.9rem; border-width: 1px; box-shadow: 0 12px 32px rgba(31, 11, 71, .24); }
+.flash-stack .alert .btn-close { top: 50%; transform: translateY(-50%); padding: .55rem; right: .55rem; }
+@media (max-width: 991.98px) { .layout-admin .flash-stack { top: 64px; } }
+
+/* Star rating input (review form): click a star, hover preview, keyboard accessible */
+.star-rating { display: inline-flex; flex-direction: row-reverse; justify-content: flex-end; gap: .1rem; }
+.star-rating input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.star-rating label { font-size: 2rem; line-height: 1; color: #d6cfe6; cursor: pointer; padding: 0 .1rem; border-radius: 6px; transition: color .12s ease, transform .12s ease; }
+.star-rating input:checked ~ label { color: var(--az-gold); }
+.star-rating:hover label, .star-rating:hover input:checked ~ label { color: #d6cfe6; }
+.star-rating.star-rating:hover label:hover, .star-rating.star-rating:hover label:hover ~ label { color: var(--az-gold); }
+.star-rating label:hover { transform: scale(1.12); }
+.star-rating input:focus-visible + label { outline: 3px solid var(--az-gold); outline-offset: 2px; }
+
+/* Review opened from My Bookings */
+.review-highlight { background: var(--az-lavender-soft); border-left: 4px solid var(--az-gold); padding-left: .75rem; border-radius: 8px; }

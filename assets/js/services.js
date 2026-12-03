@@ -15,7 +15,11 @@
     AZ.renderCost(est, cost, { servicesOnly: true });
   }, 250);
 
-  document.addEventListener('change', (e) => { if (e.target.matches('.b-check, #bGuests')) run(); });
+  document.addEventListener('change', (e) => {
+    const t = e.target;
+    if (t.matches('.b-check[data-group]') && t.checked) checks.forEach((c) => { if (c !== t && c.dataset.group === t.dataset.group) c.checked = false; });   // "choose one" category
+    if (t.matches('.b-check, #bGuests')) run();
+  });
   document.addEventListener('input', (e) => { if (e.target.matches('.b-qty, #bGuests')) run(); });
   list.addEventListener('click', (e) => { const b = e.target.closest('[data-remove]'); if (!b) return; document.getElementById('b' + b.dataset.remove).checked = false; run(); });
   document.getElementById('bClear').addEventListener('click', () => { checks.forEach((c) => c.checked = false); run(); });

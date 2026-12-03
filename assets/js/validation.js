@@ -23,8 +23,30 @@
     if (v.customError) return el.validationMessage;
     return el.validationMessage || 'Invalid value.';
   }
-  function anchorOf(el) { return el.closest('.input-group') || (el.type === 'checkbox' || el.type === 'radio' ? el.closest('.form-check') || el : el); }
+  function anchorOf(el) {
+    const starGroup = el.closest('.star-rating');          // rating stars: one message under the whole group
+    if (starGroup) return starGroup;
+    const loginWrap = el.closest('.login-input-wrap');
+    if (loginWrap) return loginWrap;
+    const signupWrap = el.closest('.signup-input-wrap');
+    if (signupWrap) return signupWrap;
+    return el.closest('.input-group') || (el.type === 'checkbox' || el.type === 'radio' ? el.closest('.form-check') || el : el);
+  }
+  function signupFeedback(el) {
+    const field = el.closest('.signup-form .login-field');
+    if (!field) return null;
+    for (const child of field.children) {
+      if (child.classList.contains('invalid-feedback')) return child;
+    }
+    return null;
+  }
   function slot(el) {
+    const signupMessage = signupFeedback(el);
+    if (signupMessage) {
+      signupMessage.classList.add('d-block');
+      signupMessage.setAttribute('role', 'alert');
+      return signupMessage;
+    }
     const anchor = anchorOf(el);
     let n = anchor.nextElementSibling;
     if (n && n.classList.contains('invalid-feedback')) { n.classList.add('d-block'); return n; }   // reuse a message element already in the page
@@ -32,7 +54,7 @@
     anchor.insertAdjacentElement('afterend', n); return n;
   }
   function clear(el) {
-    const n = anchorOf(el).nextElementSibling;
+    const n = signupFeedback(el) || anchorOf(el).nextElementSibling;
     if (!n || !n.classList.contains('invalid-feedback')) return;
     if (n.classList.contains('az-err')) n.remove(); else n.classList.remove('d-block');
   }

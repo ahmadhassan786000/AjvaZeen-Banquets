@@ -1,13 +1,13 @@
 <?php
 $page_title = 'About Us'; $layout = 'public';
 include APP_PATH . '/includes/header.php';
-page_banner('About AjvaZeen', 'A smart way to reserve banquets and plan events');
+page_banner('About AjwaZeen', 'A smart way to reserve banquets and plan events');
 ?>
 <section class="section"><div class="container">
   <div class="row g-5 align-items-center">
     <div class="col-lg-6"><h2 class="section-title">Who we are</h2><div class="gold-rule"></div>
-      <p>AjvaZeen Banquets is an online banquet reservation and event management platform. Customers explore banquet halls, check availability, customise services and see their event cost before they reserve. Our team manages every booking, payment and request from one admin panel.</p>
-      <p>We built AjvaZeen so that planning a wedding, engagement or birthday feels organised instead of stressful.</p></div>
+      <p>AjwaZeen Banquets is an online banquet reservation and event management platform. Customers explore banquet halls, check availability, customise services and see their event cost before they reserve. Our team manages every booking, payment and request from one admin panel.</p>
+      <p>We built AjwaZeen so that planning a wedding, engagement or birthday feels organised instead of stressful.</p></div>
     <div class="col-lg-6"><img class="img-fluid rounded-4 shadow" src="<?= asset('images/banquets/grand-royal-hall-2.svg') ?>" alt="Decorated banquet hall"></div>
   </div>
   <div class="row g-4 mt-4">

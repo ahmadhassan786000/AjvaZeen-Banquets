@@ -21,6 +21,6 @@ ini_set('display_errors', APP_DEBUG ? '1' : '0');
 ini_set('log_errors', '1');
 error_reporting(E_ALL);
 
-// Base URL = folder in which index.php lives, e.g. "/AjvaZeen-Banquets" (or "" on a virtual host)
+// Base URL = folder in which index.php lives, e.g. "/AjwaZeen-Banquets" (or "" on a virtual host)
 $__base = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '')), '/');
 define('BASE_URL', $__base);

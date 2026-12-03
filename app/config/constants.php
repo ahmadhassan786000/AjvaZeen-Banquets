@@ -1,6 +1,6 @@
 <?php
 // Application-wide constants (no secrets here)
-define('APP_NAME', 'AjvaZeen Banquets');
+define('APP_NAME', 'AjwaZeen Banquets');
 define('APP_VERSION', '1.0.0');
 
 define('ROLE_CUSTOMER', 'customer');

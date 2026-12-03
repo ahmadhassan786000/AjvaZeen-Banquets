@@ -21,7 +21,6 @@ function v_phone($v) {
 }
 function v_password($v) {
     if (strlen((string)$v) < 8) return 'Password must be at least 8 characters.';
-    if (!preg_match('/[A-Za-z]/', $v) || !preg_match('/[0-9]/', $v)) return 'Password must contain letters and numbers.';
     if (strlen($v) > 72) return 'Password must not exceed 72 characters.';
     return '';
 }

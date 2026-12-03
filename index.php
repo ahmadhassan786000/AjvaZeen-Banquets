@@ -1,6 +1,6 @@
 <?php
 /*
- * AjvaZeen Banquets - front controller.
+ * AjwaZeen Banquets - front controller.
  * Every request is routed through this file (see .htaccess).
  */
 define('APP_ROOT', __DIR__);
@@ -16,8 +16,11 @@ require_once APP_PATH . '/helpers/pricing.php';
 require_once APP_PATH . '/helpers/booking.php';
 require_once APP_PATH . '/helpers/chat.php';
 require_once APP_PATH . '/helpers/banquets.php';
+require_once APP_PATH . '/helpers/refunds.php';
+require_once APP_PATH . '/helpers/schema.php';
 
 secure_session_start();
+ensure_schema_updates();
 restore_remembered_login();
 
 $route = trim((string)($_GET['route'] ?? ''), '/');
@@ -40,13 +43,11 @@ $routes = [
     '#^terms$#'                            => 'public/terms.php',
     '#^login$#'                            => 'authentication/login.php',
     '#^register$#'                         => 'authentication/register.php',
-    '#^forgot-password$#'                  => 'authentication/forgot-password.php',
-    '#^reset-password$#'                   => 'authentication/reset-password.php',
     '#^logout$#'                           => 'authentication/logout.php',
-    '#^admin/login$#'                      => 'authentication/admin-login.php',
     // API (JSON)
     '#^api/(estimate|availability|simulate|weather|notifications|notifications-read|chat-poll|chat-send|chat-open|chat-toggle)$#' => 'api/handler.php',
     '#^file/receipt/(\d+)$#'               => 'payments/receipt.php',
+    '#^file/refund/(\d+)$#'                => 'payments/refund-proof.php',
     // Customer panel
     '#^customer(/dashboard)?$#'            => 'public/home.php',
     '#^customer/overview$#'                => 'customer/dashboard.php',

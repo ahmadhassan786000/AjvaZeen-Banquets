@@ -29,10 +29,10 @@ include APP_PATH . '/includes/header.php';
     <div class="alert alert-success small">If an account exists for that email, a reset link has been sent. It is valid for one hour.</div>
   <?php else: ?>
     <p class="text-center text-muted">Enter your email and we will send a reset link.</p>
-    <form method="post" class="needs-validation" novalidate>
+    <form method="post" class="login-form needs-validation" novalidate>
       <?= csrf_field() ?>
-      <div class="mb-3"><label class="form-label" for="email">Email</label><input type="email" class="form-control" id="email" name="email" required><div class="invalid-feedback">Enter a valid email address.</div></div>
-      <button class="btn btn-royal w-100" type="submit">Send reset link</button>
+      <div class="login-field"><label class="form-label" for="email">Email</label><div class="login-input-wrap"><i class="bi bi-envelope" aria-hidden="true"></i><input type="email" class="form-control" id="email" name="email" required placeholder="you@example.com"></div><div class="invalid-feedback">Enter a valid email address.</div></div>
+      <button class="btn btn-royal login-submit" type="submit">Send reset link</button>
     </form>
   <?php endif; ?>
   <p class="text-center small mt-3 mb-0"><a href="<?= url('login') ?>">Back to login</a></p>

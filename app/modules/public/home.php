@@ -13,21 +13,36 @@ include APP_PATH . '/includes/header.php';
 // Hero slides: each links to the banquet list filtered by the matching event type (when that event type exists)
 $catLink = function ($word) use ($cats) { foreach ($cats as $c) if (stripos($c['name'], $word) !== false) return url('banquets?category=' . $c['id']); return url('banquets'); };
 $slides = [
-  ['img' => 'images/backgrounds/hero.svg',                     'tag' => is_logged_in() ? 'Welcome back, ' . current_user()['full_name'] . '!' : setting('tagline'), 'title' => 'Plan Your Perfect Event with AjvaZeen', 'text' => 'Browse banquet halls, check real availability, customise catering and decoration, and see your full event budget before you reserve.', 'cta' => 'Explore Banquets', 'href' => url('banquets')],
+  ['img' => 'images/backgrounds/hero.svg',                     'tag' => is_logged_in() ? 'Welcome back, ' . current_user()['full_name'] . '!' : setting('tagline'), 'title' => 'Plan Your Perfect Event with AjwaZeen', 'text' => 'Browse banquet halls, check real availability, customise catering and decoration, and see your full event budget before you reserve.', 'cta' => 'Explore Banquets', 'href' => url('banquets')],
   ['img' => 'images/banquets/grand-royal-hall-1.svg',          'tag' => 'Weddings & Receptions',        'title' => 'A Royal Hall for Your Big Day',         'text' => 'Spacious halls with stage, bridal suite and full catering, from intimate nikah to grand walima.',            'cta' => 'See Wedding Halls', 'href' => $catLink('Wedding')],
   ['img' => 'images/banquets/lavender-garden-lawn-1.svg',      'tag' => 'Mehndi, Birthdays & Anniversaries', 'title' => 'Open Lawns and Cosy Terraces',      'text' => 'Garden venues and rooftop terraces for colourful celebrations, with weather alerts to keep you ready.',      'cta' => 'Find a Venue', 'href' => $catLink('Mehndi')],
   ['img' => 'images/banquets/dream-crystal-hall-1.svg',        'tag' => 'Corporate Events',             'title' => 'Professional Spaces, Zero Hassle',      'text' => 'Conferences, dinners and launches with sound, lighting and convenience services handled for you.',          'cta' => 'Book a Corporate Hall', 'href' => $catLink('Corporate')],
 ];
+// Slider images come from the banquets' own uploaded photos (featured first). The static slides above are only a fallback.
+$bslides = [];
+$rows = db_all("SELECT b.id, b.name, b.city, b.capacity, b.description FROM banquets b WHERE b.status = 'active' AND EXISTS (SELECT 1 FROM banquet_images bi WHERE bi.banquet_id = b.id) ORDER BY b.is_featured DESC, b.name ASC LIMIT 6");
+foreach ($rows as $i => $r) {
+    $desc = trim(preg_replace('/\s+/', ' ', strip_tags((string)$r['description'])));
+    if (mb_strlen($desc) > 150) $desc = rtrim(mb_substr($desc, 0, 147)) . '...';
+    $bslides[] = [
+        'url'   => banquet_cover($r['id']),
+        'tag'   => ($i === 0 && is_logged_in() ? 'Welcome back, ' . current_user()['full_name'] . ' · ' : '') . $r['city'] . ' · Up to ' . (int)$r['capacity'] . ' guests',
+        'title' => $r['name'],
+        'text'  => $desc !== '' ? $desc : 'Explore photos, facilities, pricing and availability for this venue.',
+        'cta'   => 'View Banquet', 'href' => url('banquet/' . $r['id']),
+    ];
+}
+if ($bslides) $slides = $bslides;
 ?>
 <section class="hero hero-slider" aria-roledescription="carousel" aria-label="Featured event types">
-  <div id="heroCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="6000" data-bs-pause="hover">
+  <div id="heroCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="3000" data-bs-pause="false">
     <div class="carousel-indicators">
       <?php foreach ($slides as $i => $sl): ?><button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="<?= $i ?>" class="<?= $i === 0 ? 'active' : '' ?>" <?= $i === 0 ? 'aria-current="true"' : '' ?> aria-label="Slide <?= $i + 1 ?>"></button><?php endforeach; ?>
     </div>
     <div class="carousel-inner">
       <?php foreach ($slides as $i => $sl): ?>
       <div class="carousel-item hero-slide <?= $i === 0 ? 'active' : '' ?>">
-        <div class="hero-bg" style="background-image:url('<?= e(asset($sl['img'])) ?>')"></div>
+        <div class="hero-bg" style="background-image:url('<?= e($sl['url'] ?? asset($sl['img'])) ?>')"></div>
         <div class="container hero-content">
           <p class="tagline mb-2 anim a1"><?= e($sl['tag']) ?></p>
           <<?= $i === 0 ? 'h1' : 'h2' ?> class="hero-title mb-3 anim a2"><?= e($sl['title']) ?></<?= $i === 0 ? 'h1' : 'h2' ?>>
@@ -81,7 +96,7 @@ $slides = [
 
 <section class="section">
   <div class="container">
-    <div class="text-center mb-5"><h2 class="section-title">How AjvaZeen Works</h2><div class="gold-rule"></div></div>
+    <div class="text-center mb-5"><h2 class="section-title">How AjwaZeen Works</h2><div class="gold-rule"></div></div>
     <div class="row g-3">
       <?php $steps = [['Explore Banquets','Browse halls, photos, capacity and prices.'],['Select Event Date','Pick your date and timing.'],['Check Availability','See if the hall is free for your slot.'],['Customize Services','Add catering, decoration and more.'],['Calculate Budget','Watch the estimate update live.'],['Review Weather Conditions','Check the forecast for your date.'],['Confirm Reservation','Submit your request and pay the advance.'],['Manage Your Event','Track bookings, payments and messages.']];
       foreach ($steps as $i => $s): ?>
@@ -105,7 +120,7 @@ $slides = [
 
 <section class="section">
   <div class="container">
-    <div class="text-center mb-5"><h2 class="section-title">Why Choose AjvaZeen?</h2><div class="gold-rule"></div></div>
+    <div class="text-center mb-5"><h2 class="section-title">Why Choose AjwaZeen?</h2><div class="gold-rule"></div></div>
     <div class="row g-4">
       <?php foreach ([['bi-calendar2-check','Easy reservations','Request a date in a few guided steps.'],['bi-receipt','Transparent pricing','Every charge is itemised from our price list.'],['bi-sliders2','Customizable services','Mix packages and single services freely.'],['bi-lightbulb','Smart event planning','Budget, capacity and weather checks in one place.'],['bi-bus-front','Convenient services','Transport, rooms, cards and makeup on request.']] as $f): ?>
         <div class="col-md-6 col-lg-4"><div class="feature-box"><div class="icon-circle"><i class="bi <?= $f[0] ?>"></i></div><div><h3 class="h6 mb-1"><?= $f[1] ?></h3><p class="small text-muted mb-0"><?= $f[2] ?></p></div></div></div>

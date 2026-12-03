@@ -10,9 +10,10 @@ page_head('Custom Service Builder', 'Combine services and see the estimated tota
   <div class="col-lg-7">
     <div class="card p-3 mb-3"><label class="form-label" for="bGuests">Expected guests (used for per-guest services such as catering)</label><input type="number" id="bGuests" class="form-control" min="1" max="5000" value="100"></div>
     <?php foreach ($svcCats as $c): $list = array_filter($services, fn($s) => (int)$s['category_id'] === (int)$c['id']); if (!$list) continue; ?>
-      <h2 class="h6 mt-3"><i class="bi <?= e($c['icon']) ?> text-gold"></i> <?= e($c['name']) ?></h2>
+      <?php $single = category_is_single($c); ?>
+      <h2 class="h6 mt-3"><i class="bi <?= e($c['icon']) ?> text-gold"></i> <?= e($c['name']) ?><?php if ($single): ?> <span class="badge bg-light text-muted fw-normal ms-1">Choose one</span><?php endif; ?></h2>
       <?php foreach ($list as $s): ?>
-        <div class="svc-row"><input class="form-check-input b-check" type="checkbox" id="b<?= $s['id'] ?>" data-id="<?= $s['id'] ?>"><label for="b<?= $s['id'] ?>" class="flex-grow-1 mb-0"><strong class="small"><?= e($s['name']) ?></strong><div class="small text-muted"><?= e($s['description']) ?></div></label>
+        <div class="svc-row"><input class="form-check-input b-check" type="checkbox" id="b<?= $s['id'] ?>" data-id="<?= $s['id'] ?>"<?= $single ? ' data-group="' . (int)$c['id'] . '"' : '' ?>><label for="b<?= $s['id'] ?>" class="flex-grow-1 mb-0"><strong class="small"><?= e($s['name']) ?></strong><div class="small text-muted"><?= e($s['description']) ?></div></label>
           <div class="text-end small"><?= e(service_price_label($s)) ?><?php if ($s['pricing_type'] === 'per_unit'): ?><input type="number" min="1" max="500" value="1" class="form-control form-control-sm mt-1 b-qty" style="width:80px" aria-label="Quantity"><?php endif; ?></div></div>
       <?php endforeach; endforeach; ?>
   </div>

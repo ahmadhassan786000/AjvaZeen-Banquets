@@ -86,3 +86,9 @@ function send_message($conversation_id, $sender_id, $role, $body) {
     db_exec("UPDATE conversations SET updated_at = NOW() WHERE id = ?", [(int)$conversation_id]);
     return $id;
 }
+
+// Payments open only after the admin has confirmed the booking (a pending request has no agreed amount yet).
+// A completed booking can still settle its remaining balance.
+function booking_accepts_payment($b) {
+    return in_array($b['status'], ['confirmed', 'completed'], true) && booking_balance($b) > 0;
+}

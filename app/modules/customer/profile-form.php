@@ -1,4 +1,4 @@
-<?php foreach ($perr as $x) echo '<div class="alert alert-danger py-2">' . e($x) . '</div>'; ?>
+<?php foreach ($perr as $x) echo '<div class="alert alert-danger alert-dismissible fade show py-2" role="alert">' . e($x) . '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>'; ?>
 <div class="row g-4"><div class="col-lg-6"><div class="card"><div class="card-body"><h5>Profile</h5><div class="mb-3"><?= user_avatar($cu, 72) ?></div>
  <form method="post" enctype="multipart/form-data"><?= csrf_field() ?><input type="hidden" name="action" value="profile">
  <div class="mb-2"><label class="form-label">Full name</label><input name="full_name" class="form-control" required value="<?= e($cu['full_name']) ?>"></div>

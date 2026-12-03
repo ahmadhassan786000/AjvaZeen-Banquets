@@ -5,6 +5,7 @@ $status = get('status');
 $where = "b.user_id = ?"; $params = [$user['id']];
 if (in_array($status, BOOKING_STATUSES, true)) { $where .= " AND b.status = ?"; $params[] = $status; }
 $bookings = db_all("SELECT b.*, bq.name AS banquet_name FROM bookings b JOIN banquets bq ON bq.id = b.banquet_id WHERE $where ORDER BY b.created_at DESC", $params);
+$reviewed = array_flip(array_column(db_all("SELECT booking_id FROM feedback WHERE user_id = ?", [$user['id']]), 'booking_id'));   // bookings that already have a review
 $page_title = 'My Bookings'; $layout = 'customer';
 include APP_PATH . '/includes/header.php';
 page_head('My Bookings', 'All your reservations in one place', '<a class="btn btn-royal" href="' . url('customer/reserve') . '"><i class="bi bi-calendar-plus"></i> New reservation</a>');
@@ -23,6 +24,7 @@ page_head('My Bookings', 'All your reservations in one place', '<a class="btn bt
       <td><?= money($b['advance_required']) ?></td><td><?= money(booking_balance($b)) ?></td><td><?= status_badge($b['status']) ?></td>
       <td class="text-nowrap"><a class="btn btn-sm btn-outline-royal" href="<?= url('customer/booking/' . $b['id']) ?>">View</a>
         <a class="btn btn-sm btn-light" title="Payments" href="<?= url('customer/payments?booking=' . $b['id']) ?>"><i class="bi bi-credit-card"></i></a>
+        <?php if ($b['status'] === 'completed'): $done = isset($reviewed[$b['id']]); ?><a class="btn btn-sm btn-light" title="<?= $done ? 'View your review' : 'Write a review' ?>" aria-label="<?= $done ? 'View your review' : 'Write a review' ?>" href="<?= url('customer/feedback?booking=' . $b['id']) ?>"><i class="bi <?= $done ? 'bi-star-fill' : 'bi-star' ?>" style="color:var(--az-gold)"></i></a><?php endif; ?>
         <a class="btn btn-sm btn-light" title="Booking summary" target="_blank" href="<?= url('customer/booking/' . $b['id'] . '/print') ?>"><i class="bi bi-download"></i></a></td></tr>
   <?php endforeach; ?>
   </tbody></table></div>

@@ -84,12 +84,8 @@ $sel_banquet = (int)old('banquet_id', get('banquet'));
 $sel_package = (int)old('package_id', get('package'));
 $page_title = 'Create Reservation'; $layout = 'customer'; $page_scripts = ['booking.js'];
 include APP_PATH . '/includes/header.php';
-page_head('Create Reservation', 'Seven guided steps. Your request stays pending until our team confirms it.');
-foreach ($errors as $er): ?><div class="alert alert-danger"><?= e($er) ?></div><?php endforeach; ?>
-<div id="resumeDraftPrompt" class="alert alert-info d-none align-items-center justify-content-between gap-3 flex-wrap">
-  <span>You have an unfinished reservation saved. Continue where you left off?</span>
-  <div class="d-flex gap-2"><button type="button" class="btn btn-royal btn-sm" id="resumeDraftBtn">Continue editing</button><button type="button" class="btn btn-outline-royal btn-sm" id="newReservationBtn">Start new</button></div>
-</div>
+page_head('Create Reservation', 'Seven guided steps. Your request stays pending until our team confirms it.', '<button type="button" class="btn btn-outline-royal" id="startNewBtn"><i class="bi bi-arrow-counterclockwise"></i> Start new</button>');
+foreach ($errors as $er): ?><div class="alert alert-danger alert-dismissible fade show" role="alert"><?= e($er) ?><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div><?php endforeach; ?>
 <div class="row g-4" id="reservationWorkspace">
 <div class="col-xl-8">
   <div class="wizard-nav mb-3"><div class="d-flex flex-wrap gap-3" id="stepPills">
@@ -135,10 +131,11 @@ foreach ($errors as $er): ?><div class="alert alert-danger"><?= e($er) ?></div><
       </div>
       <p class="small text-muted">Services included in a package are marked and are not charged twice.</p>
       <?php foreach ($svcCats as $c): $list = array_filter($services, fn($s) => (int)$s['category_id'] === (int)$c['id']); if (!$list) continue; ?>
-        <h3 class="h6 mt-3"><i class="bi <?= e($c['icon']) ?> text-gold"></i> <?= e($c['name']) ?></h3>
+        <?php $single = category_is_single($c); ?>
+        <h3 class="h6 mt-3"><i class="bi <?= e($c['icon']) ?> text-gold"></i> <?= e($c['name']) ?><?php if ($single): ?> <span class="badge bg-light text-muted fw-normal ms-1">Choose one</span><?php endif; ?></h3>
         <?php foreach ($list as $s): ?>
           <div class="svc-row" data-row="<?= $s['id'] ?>">
-            <input class="form-check-input svc-check" type="checkbox" id="s<?= $s['id'] ?>" data-id="<?= $s['id'] ?>" data-type="<?= $s['pricing_type'] ?>">
+            <input class="form-check-input svc-check" type="checkbox" id="s<?= $s['id'] ?>" data-id="<?= $s['id'] ?>" data-type="<?= $s['pricing_type'] ?>"<?= $single ? ' data-group="' . (int)$c['id'] . '"' : '' ?>>
             <label for="s<?= $s['id'] ?>" class="flex-grow-1 mb-0"><strong class="small"><?= e($s['name']) ?></strong><div class="small text-muted"><?= e($s['description']) ?></div></label>
             <div class="text-end small"><?= e(service_price_label($s)) ?><?php if ($s['pricing_type'] === 'per_unit'): ?><input type="number" min="1" max="500" value="1" class="form-control form-control-sm mt-1 svc-qty" style="width:80px" aria-label="Quantity"><?php endif; ?></div>
           </div>
