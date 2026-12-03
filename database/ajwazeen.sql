@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 01, 2026 at 09:33 AM
+-- Generation Time: Dec 03, 2026 at 08:33 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -53,10 +53,10 @@ CREATE TABLE `banquets` (
 
 INSERT INTO `banquets` (`id`, `name`, `description`, `address`, `city`, `latitude`, `longitude`, `map_embed_url`, `capacity`, `min_guests`, `base_price`, `extra_hour_charge`, `rules_policies`, `is_featured`, `status`, `created_at`, `updated_at`) VALUES
 (1, 'Grand Royal Hall', 'A grand ballroom with crystal chandeliers, a raised stage and a separate bridal suite. Ideal for large weddings and receptions that need space, elegance and a dramatic entrance.', 'Blue Area, Jinnah Avenue', 'Islamabad', 33.710300, 73.055100, NULL, 500, 100, 50000.00, 5000.00, 'Outside catering is not allowed.\r\nMusic must stop at 11:30 PM.\r\nDecoration setup access starts 3 hours before the event.\r\nNo open flames or confetti cannons inside the hall.', 1, 'active', '2026-12-01 06:08:51', '2026-12-01 07:42:20'),
-(2, 'Elegant Pearl Hall', 'A refined mid-sized hall with pearl-white interiors, warm lighting and a spacious dance floor. Popular for weddings, engagements and corporate galas.', 'Saddar Road', 'Rawalpindi', 33.597800, 73.047900, NULL, 300, 80, 35000.00, 4000.00, 'Outside catering is not allowed.\r\nMusic must stop at 11:30 PM.\r\nDamage to property will be charged to the host.', 1, 'active', '2026-12-01 06:08:51', '2026-12-01 07:41:41'),
+(2, 'Elegant Pearl Hall', 'A refined mid-sized hall with pearl-white interiors, warm lighting and a spacious dance floor. Popular for weddings, engagements and corporate galas.', 'Saddar Road', 'Rawalpindi', 33.597800, 73.047900, NULL, 300, 80, 35000.00, 4000.00, 'Outside catering is not allowed.\r\nMusic must stop at 11:30 PM.\r\nDamage to property will be charged to the host.', 1, 'active', '2026-12-01 06:08:51', '2026-12-03 06:47:17'),
 (3, 'Dream Crystal Hall', 'An intimate crystal-lit hall for engagements, mehndi nights and family celebrations with a cosy stage and bridal lounge.', 'Gulberg III, Main Boulevard', 'Lahore', 31.510500, 74.343000, NULL, 200, 50, 30000.00, 3500.00, 'Outside catering is not allowed.\r\nSetup access starts 2 hours before the event.', 1, 'active', '2026-12-01 06:08:51', '2026-12-01 07:41:22'),
 (4, 'Lavender Garden Lawn', 'An open-air lawn surrounded by lavender hedges and fairy lights, with a covered stage and a banquet tent for backup. Best for evening weddings and mehndi events.', 'Park Road', 'Islamabad', 33.676600, 73.101900, NULL, 800, 150, 75000.00, 7000.00, 'Outdoor event - weather backup tent must be booked for monsoon months.\r\nMusic must stop at 11:30 PM.\r\nNo fireworks without written permission.', 1, 'active', '2026-12-01 06:08:51', '2026-12-01 07:44:11'),
-(5, 'Golden Orchid Terrace', 'A rooftop terrace with golden accents and a skyline view, perfect for birthdays, anniversaries and small receptions.', 'Bahria Town, Phase 4', 'Rawalpindi', 33.521400, 73.119500, NULL, 120, 30, 22000.00, 2500.00, 'Smoking only in the designated corner.\r\nMusic must stop at 10:30 PM (residential area).', 0, 'active', '2026-12-01 06:08:51', '2026-12-01 07:42:03');
+(5, 'Golden Orchid Terrace', 'A rooftop terrace with golden accents and a skyline view, perfect for birthdays, anniversaries and small receptions.', 'Bahria Town, Phase 4', 'Rawalpindi', 33.521400, 73.119500, NULL, 120, 30, 22000.00, 2500.00, 'Smoking only in the designated corner.\r\nMusic must stop at 10:30 PM (residential area).', 0, 'active', '2026-12-01 06:08:51', '2026-12-03 06:47:20');
 
 -- --------------------------------------------------------
 
@@ -215,6 +215,21 @@ CREATE TABLE `bookings` (
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `bookings`
+--
+
+INSERT INTO `bookings` (`id`, `reference`, `user_id`, `banquet_id`, `category_id`, `package_id`, `package_name`, `event_date`, `start_time`, `end_time`, `guests`, `customer_name`, `customer_phone`, `customer_email`, `special_requirements`, `banquet_total`, `package_charge`, `services_subtotal`, `discount_amount`, `services_total`, `convenience_total`, `total_amount`, `advance_required`, `confirmed_amount`, `status`, `cancellation_reason`, `created_at`, `updated_at`) VALUES
+(1, 'AZ26120177299', 4, 3, 1, NULL, NULL, '2026-12-05', '18:00:00', '22:00:00', 134, 'Anni', '03250794101', 'user@gmail.com', '', 33000.00, 0.00, 0.00, 0.00, 0.00, 0.00, 33000.00, 9900.00, NULL, 'cancelled', '', '2026-12-01 09:58:54', '2026-12-01 10:08:29'),
+(2, 'AZ261201C00F9', 5, 3, 1, NULL, NULL, '2026-12-05', '18:00:00', '23:00:00', 135, 'shaida', '03250794101', 'user1@gmail.com', '', 33000.00, 0.00, 0.00, 0.00, 0.00, 0.00, 33000.00, 9900.00, 33000.00, 'confirmed', NULL, '2026-12-01 09:59:25', '2026-12-01 10:00:41'),
+(3, 'AZ261201A3408', 4, 1, 2, NULL, NULL, '2026-12-06', '18:00:00', '23:00:00', 345, 'Anni', '03250794101', 'user@gmail.com', '', 50000.00, 0.00, 761000.00, 38050.00, 722950.00, 453.00, 773403.00, 386702.00, 773403.00, 'cancelled', NULL, '2026-12-01 10:23:49', '2026-12-02 08:04:13'),
+(4, 'AZ261201A023A', 4, 4, 6, NULL, NULL, '2026-12-08', '18:00:00', '23:00:00', 234, 'Anni', '03250794101', 'user@gmail.com', '', 75000.00, 0.00, 0.00, 0.00, 0.00, 9500.00, 84500.00, 42250.00, 84500.00, 'completed', NULL, '2026-12-01 10:26:02', '2026-12-02 07:45:34'),
+(5, 'AZ2612023260A', 4, 3, 5, NULL, NULL, '2026-12-06', '18:00:00', '23:00:00', 154, 'Anni', '03250794101', 'user@gmail.com', '', 30000.00, 0.00, 0.00, 0.00, 0.00, 0.00, 30000.00, 15000.00, NULL, 'rejected', 'this day is busy for vip movements.', '2026-12-02 11:40:26', '2026-12-02 11:40:58'),
+(6, 'AZ261202B5B11', 4, 1, 4, NULL, NULL, '2026-12-11', '18:00:00', '23:00:00', 324, 'Anni', '03250794101', 'user@gmail.com', '', 50000.00, 0.00, 0.00, 0.00, 0.00, 170.00, 50170.00, 25085.00, NULL, 'pending', NULL, '2026-12-02 11:42:50', '2026-12-03 07:18:24'),
+(7, 'AZ261202E8E4E', 4, 1, 5, NULL, NULL, '2026-12-09', '18:00:00', '23:00:00', 453, 'Anni', '03250794101', 'user@gmail.com', '', 50000.00, 0.00, 0.00, 0.00, 0.00, 150.00, 50150.00, 25075.00, NULL, 'rejected', NULL, '2026-12-02 12:01:42', '2026-12-03 06:46:03'),
+(8, 'AZ26120366AB6', 4, 1, 3, 4, 'Birthday Package', '2026-12-17', '18:00:00', '23:00:00', 345, 'Anni', '03250794101', 'user@gmail.com', '', 50000.00, 424500.00, 35000.00, 0.00, 35000.00, 200.00, 509700.00, 254850.00, 509700.00, 'completed', NULL, '2026-12-03 06:49:00', '2026-12-03 07:12:34'),
+(9, 'AZ261203F1E26', 4, 1, 4, NULL, NULL, '2026-12-18', '18:00:00', '23:00:00', 424, 'Anni', '03250794101', 'user@gmail.com', '', 50000.00, 0.00, 0.00, 0.00, 0.00, 0.00, 50000.00, 25000.00, 80000.00, 'completed', NULL, '2026-12-03 06:57:57', '2026-12-03 07:10:16');
+
 -- --------------------------------------------------------
 
 --
@@ -236,6 +251,21 @@ CREATE TABLE `booking_convenience_services` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `booking_convenience_services`
+--
+
+INSERT INTO `booking_convenience_services` (`id`, `booking_id`, `convenience_id`, `service_name`, `quantity`, `unit_price`, `line_total`, `is_quotation`, `instructions`, `status`, `admin_note`, `created_at`) VALUES
+(1, 3, 1, 'Transportation', 1, 453.00, 453.00, 1, NULL, 'cancelled', NULL, '2026-12-01 10:23:49'),
+(2, 3, 2, 'Guest Accommodation', 1, 0.00, 0.00, 1, NULL, 'cancelled', NULL, '2026-12-01 10:23:49'),
+(3, 4, 1, 'Transportation', 5, 1000.00, 5000.00, 1, NULL, 'completed', NULL, '2026-12-01 10:26:02'),
+(4, 4, 2, 'Guest Accommodation', 3, 1500.00, 4500.00, 1, NULL, 'completed', NULL, '2026-12-01 10:26:02'),
+(5, 6, 1, 'Transportation', 5, 34.00, 170.00, 1, NULL, 'cancelled', NULL, '2026-12-02 11:42:50'),
+(6, 6, 2, 'Guest Accommodation', 12, 0.00, 0.00, 1, NULL, 'cancelled', NULL, '2026-12-02 11:42:50'),
+(7, 7, 1, 'Transportation', 4, 0.00, 0.00, 1, NULL, 'cancelled', 'Booking cancelled', '2026-12-02 12:01:42'),
+(8, 7, 3, 'Invitation Cards', 1, 150.00, 150.00, 0, NULL, 'cancelled', 'Booking cancelled', '2026-12-02 12:01:42'),
+(9, 8, 1, 'Transportation', 1, 200.00, 200.00, 1, NULL, 'approved', NULL, '2026-12-03 06:49:00');
+
 -- --------------------------------------------------------
 
 --
@@ -253,6 +283,20 @@ CREATE TABLE `booking_services` (
   `line_total` decimal(12,2) NOT NULL DEFAULT 0.00,
   `source` enum('custom','package') NOT NULL DEFAULT 'custom'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `booking_services`
+--
+
+INSERT INTO `booking_services` (`id`, `booking_id`, `service_id`, `service_name`, `category_name`, `quantity`, `unit_price`, `line_total`, `source`) VALUES
+(1, 3, 2, 'Premium Menu', 'Catering', 345, 1800.00, 621000.00, 'custom'),
+(2, 3, 4, 'Classic Floral Decoration', 'Decoration', 1, 40000.00, 40000.00, 'custom'),
+(3, 3, 7, 'Premium Photography', 'Photography', 1, 55000.00, 55000.00, 'custom'),
+(4, 3, 13, 'Royal Stage', 'Stage Setup', 1, 45000.00, 45000.00, 'custom'),
+(5, 8, 1, 'Standard Menu', '', 1, 0.00, 0.00, 'package'),
+(6, 8, 4, 'Classic Floral Decoration', '', 1, 0.00, 0.00, 'package'),
+(7, 8, 10, 'Standard Sound System', '', 1, 0.00, 0.00, 'package'),
+(8, 8, 8, 'Highlights Videography', 'Videography', 1, 35000.00, 35000.00, 'custom');
 
 -- --------------------------------------------------------
 
@@ -361,6 +405,14 @@ CREATE TABLE `conversations` (
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `conversations`
+--
+
+INSERT INTO `conversations` (`id`, `user_id`, `booking_id`, `subject`, `status`, `created_at`, `updated_at`) VALUES
+(1, 4, 3, 'Booking AZ261201A3408', 'open', '2026-12-02 07:22:49', '2026-12-02 07:24:29'),
+(2, 4, NULL, 'General question', 'open', '2026-12-02 07:26:09', '2026-12-03 06:45:51');
+
 -- --------------------------------------------------------
 
 --
@@ -425,6 +477,13 @@ CREATE TABLE `feedback` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `feedback`
+--
+
+INSERT INTO `feedback` (`id`, `booking_id`, `user_id`, `banquet_id`, `rating`, `review`, `image`, `status`, `created_at`) VALUES
+(1, 4, 4, 4, 3, 'this is very outstanding .', NULL, 'approved', '2026-12-03 07:05:34');
+
 -- --------------------------------------------------------
 
 --
@@ -440,6 +499,18 @@ CREATE TABLE `messages` (
   `is_read` tinyint(1) NOT NULL DEFAULT 0,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `messages`
+--
+
+INSERT INTO `messages` (`id`, `conversation_id`, `sender_id`, `sender_role`, `body`, `is_read`, `created_at`) VALUES
+(1, 1, 4, 'customer', 'hy', 1, '2026-12-02 07:22:49'),
+(2, 1, 4, 'customer', 'abi tk ap ny myri booking confirm q ni ki ??', 1, '2026-12-02 07:23:26'),
+(3, 1, 3, 'admin', 'acha ma isi pr kaam kr rha hoo ma dykhta hoo', 1, '2026-12-02 07:24:15'),
+(4, 1, 4, 'customer', 'ok kb tk or kitna time lagy gaa ??', 1, '2026-12-02 07:24:29'),
+(5, 2, 4, 'customer', 'ye myra general message hy', 1, '2026-12-02 07:26:09'),
+(6, 2, 3, 'admin', 'ok', 1, '2026-12-03 06:45:51');
 
 -- --------------------------------------------------------
 
@@ -464,7 +535,72 @@ CREATE TABLE `notifications` (
 
 INSERT INTO `notifications` (`id`, `user_id`, `title`, `message`, `link`, `type`, `is_read`, `created_at`) VALUES
 (2, 3, 'Welcome to AjwaZeen Banquets', 'Your account is ready. Explore banquets and plan your first event.', 'customer/banquets', 'success', 0, '2026-12-01 08:24:30'),
-(3, 4, 'Welcome to AjwaZeen Banquets', 'Your account is ready. Explore banquets and plan your first event.', 'customer/banquets', 'success', 0, '2026-12-01 08:27:12');
+(3, 4, 'Welcome to AjwaZeen Banquets', 'Your account is ready. Explore banquets and plan your first event.', 'customer/banquets', 'success', 0, '2026-12-01 08:27:12'),
+(4, 5, 'Welcome to AjwaZeen Banquets', 'Your account is ready. Explore banquets and plan your first event.', 'customer/banquets', 'success', 0, '2026-12-01 09:57:26'),
+(5, 3, 'New reservation request', 'AZ26120177299 - Dream Crystal Hall on Sat, 05 Dec 2026 by Anni', 'admin/booking/1', 'info', 0, '2026-12-01 09:58:54'),
+(6, 4, 'Reservation submitted', 'Your request AZ26120177299 is pending review. We will confirm it soon.', 'customer/booking/1', 'success', 0, '2026-12-01 09:58:54'),
+(7, 3, 'New reservation request', 'AZ261201C00F9 - Dream Crystal Hall on Sat, 05 Dec 2026 by shaida', 'admin/booking/2', 'info', 0, '2026-12-01 09:59:25'),
+(8, 5, 'Reservation submitted', 'Your request AZ261201C00F9 is pending review. We will confirm it soon.', 'customer/booking/2', 'success', 0, '2026-12-01 09:59:25'),
+(9, 5, 'Booking confirmed', 'Your booking AZ261201C00F9 is confirmed. Please pay the advance to secure it.', 'customer/booking/2', 'success', 0, '2026-12-01 10:00:41'),
+(10, 3, 'Booking cancelled', 'AZ26120177299 was cancelled by Anni', 'admin/booking/1', 'warning', 0, '2026-12-01 10:08:29'),
+(11, 4, 'Booking cancelled', 'Your booking AZ26120177299 has been cancelled.', 'customer/booking/1', 'info', 0, '2026-12-01 10:08:29'),
+(12, 3, 'New reservation request', 'AZ261201A3408 - Grand Royal Hall on Sun, 06 Dec 2026 by Anni', 'admin/booking/3', 'info', 0, '2026-12-01 10:23:49'),
+(13, 4, 'Reservation submitted', 'Your request AZ261201A3408 is pending review. We will confirm it soon.', 'customer/booking/3', 'success', 0, '2026-12-01 10:23:49'),
+(14, 3, 'New reservation request', 'AZ261201A023A - Lavender Garden Lawn on Tue, 08 Dec 2026 by Anni', 'admin/booking/4', 'info', 0, '2026-12-01 10:26:03'),
+(15, 4, 'Reservation submitted', 'Your request AZ261201A023A is pending review. We will confirm it soon.', 'customer/booking/4', 'success', 0, '2026-12-01 10:26:03'),
+(16, 4, 'Service request pending', 'Transportation for AZ261201A023A is pending. Quoted: Rs. 5,000', 'customer/booking/4', 'success', 0, '2026-12-01 10:30:41'),
+(17, 4, 'Service request pending', 'Guest Accommodation for AZ261201A023A is pending. Quoted: Rs. 4,500', 'customer/booking/4', 'success', 0, '2026-12-01 10:30:55'),
+(18, 4, 'Service request pending', 'Transportation for AZ261201A023A is pending. Quoted: Rs. 5,000', 'customer/booking/4', 'success', 0, '2026-12-01 10:31:08'),
+(19, 4, 'Service request approved', 'Transportation for AZ261201A023A is approved. Quoted: Rs. 5,000', 'customer/booking/4', 'success', 0, '2026-12-01 10:31:13'),
+(20, 4, 'Service request pending', 'Guest Accommodation for AZ261201A023A is pending. Quoted: Rs. 4,500', 'customer/booking/4', 'success', 0, '2026-12-01 10:31:16'),
+(21, 4, 'Service request pending', 'Guest Accommodation for AZ261201A023A is pending. Quoted: Rs. 4,500', 'customer/booking/4', 'success', 0, '2026-12-01 10:31:17'),
+(22, 4, 'Service request approved', 'Guest Accommodation for AZ261201A023A is approved. Quoted: Rs. 4,500', 'customer/booking/4', 'success', 0, '2026-12-01 10:31:19'),
+(23, 4, 'Booking confirmed', 'Your booking AZ261201A023A is confirmed. Please pay the advance to secure it.', 'customer/booking/4', 'success', 0, '2026-12-01 10:40:02'),
+(24, 4, 'Service request completed', 'Transportation for AZ261201A023A is completed. Quoted: Rs. 5,000', 'customer/booking/4', 'success', 0, '2026-12-01 11:04:13'),
+(25, 4, 'Service request completed', 'Guest Accommodation for AZ261201A023A is completed. Quoted: Rs. 4,500', 'customer/booking/4', 'success', 0, '2026-12-01 11:04:17'),
+(26, 3, 'New message', 'Anni: Booking AZ261201A3408', 'admin/messages/1', 'info', 0, '2026-12-02 07:22:49'),
+(27, 4, 'New message from support', 'acha ma isi pr kaam kr rha hoo ma dykhta hoo', 'customer/messages/1', 'info', 0, '2026-12-02 07:24:15'),
+(28, 3, 'New reply', 'Anni sent a message', 'admin/messages/1', 'info', 0, '2026-12-02 07:24:29'),
+(29, 3, 'New message', 'Anni: General question', 'admin/messages/2', 'info', 0, '2026-12-02 07:26:09'),
+(30, 3, 'Payment submitted', 'Rs. 42,250 (bank_transfer) for AZ261201A023A awaits verification', 'admin/payments', 'info', 0, '2026-12-02 07:42:30'),
+(31, 4, 'Payment verified', 'Rs. 42,250 for AZ261201A023A was verified.', 'customer/payments?booking=4', 'success', 0, '2026-12-02 07:43:34'),
+(32, 3, 'Payment submitted', 'Rs. 42,250 (bank_transfer) for AZ261201A023A awaits verification', 'admin/payments', 'info', 0, '2026-12-02 07:48:48'),
+(33, 4, 'Payment verified', 'Rs. 42,250 for AZ261201A023A was verified. Note: payment is completed', 'customer/payments?booking=4', 'success', 0, '2026-12-02 07:49:48'),
+(34, 3, 'Payment submitted', 'Rs. 772,945 (bank_transfer) for AZ261201A3408 awaits verification', 'admin/payments', 'info', 0, '2026-12-02 07:52:44'),
+(35, 4, 'Payment rejected', 'Rs. 772,945 for AZ261201A3408 was rejected. Note: you enter fake documents', 'customer/payments?booking=3', 'danger', 0, '2026-12-02 07:53:38'),
+(36, 3, 'Payment submitted', 'Rs. 772,945 (bank_transfer) for AZ261201A3408 awaits verification', 'admin/payments', 'info', 0, '2026-12-02 07:54:21'),
+(37, 4, 'Payment verified', 'Rs. 772,945 for AZ261201A3408 was verified. Note: payment is completed', 'customer/payments?booking=3', 'success', 0, '2026-12-02 07:56:04'),
+(38, 4, 'Cash payment recorded', 'Rs. 3 received for AZ261201A3408.', 'customer/payments?booking=3', 'success', 1, '2026-12-02 07:57:23'),
+(39, 4, 'Booking confirmed', 'Your booking AZ261201A3408 is confirmed. Please pay the advance to secure it.', 'customer/booking/3', 'success', 0, '2026-12-02 07:58:35'),
+(40, 4, 'Booking cancelled', 'Your booking AZ261201A3408 was cancelled.', 'customer/booking/3', 'warning', 1, '2026-12-02 07:59:17'),
+(41, 4, 'Service request approved', 'Transportation for AZ261201A3408 is approved. Quoted: Rs. 453', 'customer/booking/3', 'success', 0, '2026-12-02 08:04:13'),
+(42, 4, 'Service request pending', 'Guest Accommodation for AZ261201A3408 is pending.', 'customer/booking/3', 'success', 0, '2026-12-02 09:24:40'),
+(43, 3, 'New reservation request', 'AZ2612023260A - Dream Crystal Hall on Sun, 06 Dec 2026 by Anni', 'admin/booking/5', 'info', 0, '2026-12-02 11:40:26'),
+(44, 4, 'Reservation submitted', 'Your request AZ2612023260A is pending review. We will confirm it soon.', 'customer/booking/5', 'success', 0, '2026-12-02 11:40:26'),
+(45, 4, 'Booking rejected', 'Your booking AZ2612023260A could not be accepted. Reason: this day is busy for vip movements.', 'customer/booking/5', 'warning', 0, '2026-12-02 11:40:58'),
+(46, 3, 'New reservation request', 'AZ261202B5B11 - Grand Royal Hall on Fri, 11 Dec 2026 by Anni', 'admin/booking/6', 'info', 0, '2026-12-02 11:42:50'),
+(47, 4, 'Reservation submitted', 'Your request AZ261202B5B11 is pending review. We will confirm it soon.', 'customer/booking/6', 'success', 0, '2026-12-02 11:42:50'),
+(48, 4, 'Booking rejected', 'Your booking AZ261202B5B11 could not be accepted.', 'customer/booking/6', 'warning', 0, '2026-12-02 11:43:58'),
+(49, 4, 'Service request pending', 'Transportation for AZ261202B5B11 is pending.', 'customer/booking/6', 'success', 0, '2026-12-02 11:44:10'),
+(50, 4, 'Service request pending', 'Transportation for AZ261202B5B11 is pending. Quoted: Rs. 170', 'customer/booking/6', 'success', 0, '2026-12-02 11:44:21'),
+(51, 4, 'Service request approved', 'Transportation for AZ261202B5B11 is approved. Quoted: Rs. 170', 'customer/booking/6', 'success', 0, '2026-12-02 11:44:24'),
+(52, 3, 'New reservation request', 'AZ261202E8E4E - Grand Royal Hall on Wed, 09 Dec 2026 by Anni', 'admin/booking/7', 'info', 0, '2026-12-02 12:01:42'),
+(53, 4, 'Reservation submitted', 'Your request AZ261202E8E4E is pending review. We will confirm it soon.', 'customer/booking/7', 'success', 0, '2026-12-02 12:01:42'),
+(54, 4, 'New message from support', 'ok', 'customer/messages/2', 'info', 0, '2026-12-03 06:45:51'),
+(55, 4, 'Booking rejected', 'Your booking AZ261202E8E4E could not be accepted.', 'customer/booking/7', 'warning', 0, '2026-12-03 06:46:03'),
+(56, 3, 'New reservation request', 'AZ26120366AB6 - Grand Royal Hall on Thu, 17 Dec 2026 by Anni', 'admin/booking/8', 'info', 0, '2026-12-03 06:49:00'),
+(57, 4, 'Reservation submitted', 'Your request AZ26120366AB6 is pending review. We will confirm it soon.', 'customer/booking/8', 'success', 0, '2026-12-03 06:49:00'),
+(58, 3, 'Payment submitted', 'Rs. 254,750 (bank_transfer) for AZ26120366AB6 awaits verification', 'admin/payments', 'info', 0, '2026-12-03 06:50:02'),
+(59, 4, 'Booking confirmed', 'Your booking AZ26120366AB6 is confirmed. Please pay the advance to secure it.', 'customer/booking/8', 'success', 0, '2026-12-03 06:50:41'),
+(60, 4, 'Service request approved', 'Transportation for AZ26120366AB6 is approved. Quoted: Rs. 200', 'customer/booking/8', 'success', 0, '2026-12-03 06:55:20'),
+(61, 3, 'New reservation request', 'AZ261203F1E26 - Grand Royal Hall on Fri, 18 Dec 2026 by Anni', 'admin/booking/9', 'info', 0, '2026-12-03 06:57:57'),
+(62, 4, 'Reservation submitted', 'Your request AZ261203F1E26 is pending review. We will confirm it soon.', 'customer/booking/9', 'success', 0, '2026-12-03 06:57:57'),
+(63, 3, 'Refund details received', 'AZ261201A3408: Anni sent bank details for a refund of Rs. 772,948.', 'admin/payments?booking=3', 'info', 0, '2026-12-03 06:59:12'),
+(64, 4, 'Refund sent', 'Rs. 772,948 for AZ261201A3408 was returned to you (ref: 3464236).', 'customer/payments?booking=3', 'success', 0, '2026-12-03 07:00:20'),
+(65, 4, 'Payment verified', 'Rs. 254,750 for AZ26120366AB6 was verified.', 'customer/payments?booking=8', 'success', 0, '2026-12-03 07:00:59'),
+(66, 4, 'Booking confirmed', 'Your booking AZ261203F1E26 is confirmed. You can now pay the advance (Rs. 25,000) in Payments to secure it.', 'customer/payments?booking=9', 'success', 0, '2026-12-03 07:01:34'),
+(67, 3, 'New review to moderate', 'Anni rated 3/5 for AZ261201A023A', 'admin/feedback', 'info', 0, '2026-12-03 07:05:34'),
+(68, 4, 'Review approved', 'Your review is now visible on the banquet page. Thank you!', 'customer/feedback', 'success', 0, '2026-12-03 07:06:58');
 
 -- --------------------------------------------------------
 
@@ -527,6 +663,18 @@ CREATE TABLE `payments` (
   `verified_at` datetime DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `payments`
+--
+
+INSERT INTO `payments` (`id`, `booking_id`, `user_id`, `amount`, `method`, `transaction_ref`, `receipt_path`, `notes`, `status`, `admin_note`, `verified_by`, `verified_at`, `created_at`) VALUES
+(1, 4, 4, 42250.00, 'bank_transfer', '4536254724', 'uploads/payments/0097204201f88ba8df8b3449.jpg', '', 'verified', NULL, 3, '2026-12-02 12:43:34', '2026-12-02 07:42:30'),
+(2, 4, 4, 42250.00, 'bank_transfer', '657848876', 'uploads/payments/cdde825f2c75f0b4d3cf1015.jpg', '', 'verified', 'payment is completed', 3, '2026-12-02 12:49:48', '2026-12-02 07:48:48'),
+(3, 3, 4, 772945.00, 'bank_transfer', '3543642245', 'uploads/payments/687d28826458152eb457de75.jpg', '', 'rejected', 'you enter fake documents', 3, '2026-12-02 12:53:38', '2026-12-02 07:52:44'),
+(4, 3, 4, 772945.00, 'bank_transfer', '452652624', 'uploads/payments/98c246dc96f97ed5846194b7.jpg', '', 'verified', 'payment is completed', 3, '2026-12-02 12:56:04', '2026-12-02 07:54:21'),
+(5, 3, 4, 3.00, 'cash', NULL, NULL, 'it is received in cash form', 'verified', NULL, 3, '2026-12-02 12:57:23', '2026-12-02 07:57:23'),
+(6, 8, 4, 254750.00, 'bank_transfer', '345264452', 'uploads/payments/c580ad63bcdfdfb77791aaf8.jpg', '', 'verified', NULL, 3, '2026-12-03 12:00:59', '2026-12-03 06:50:02');
 
 -- --------------------------------------------------------
 
@@ -682,6 +830,39 @@ INSERT INTO `ratings` (`id`, `booking_id`, `user_id`, `provider_id`, `rating`, `
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `refunds`
+--
+
+CREATE TABLE `refunds` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `booking_id` int(10) UNSIGNED NOT NULL,
+  `user_id` int(10) UNSIGNED NOT NULL,
+  `status` enum('awaiting_details','requested','refunded','rejected') NOT NULL DEFAULT 'awaiting_details',
+  `account_title` varchar(120) DEFAULT NULL,
+  `bank_name` varchar(120) DEFAULT NULL,
+  `account_number` varchar(60) DEFAULT NULL,
+  `contact_phone` varchar(30) DEFAULT NULL,
+  `customer_note` varchar(250) DEFAULT NULL,
+  `amount` decimal(12,2) DEFAULT NULL,
+  `refund_reference` varchar(80) DEFAULT NULL,
+  `proof_path` varchar(255) DEFAULT NULL,
+  `admin_note` varchar(250) DEFAULT NULL,
+  `processed_by` int(10) UNSIGNED DEFAULT NULL,
+  `processed_at` datetime DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `refunds`
+--
+
+INSERT INTO `refunds` (`id`, `booking_id`, `user_id`, `status`, `account_title`, `bank_name`, `account_number`, `contact_phone`, `customer_note`, `amount`, `refund_reference`, `proof_path`, `admin_note`, `processed_by`, `processed_at`, `created_at`, `updated_at`) VALUES
+(1, 3, 4, 'refunded', 'Anni', 'jazcsh', '03250794101', '03250794101', NULL, 772948.00, '3464236', 'uploads/payments/d809bfff7aa9fd07d4470163.jpg', NULL, 3, '2026-12-03 12:00:20', '2026-12-03 06:42:21', '2026-12-03 07:00:20');
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `remember_tokens`
 --
 
@@ -692,13 +873,6 @@ CREATE TABLE `remember_tokens` (
   `token_hash` char(64) NOT NULL,
   `expires_at` datetime NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `remember_tokens`
---
-
-INSERT INTO `remember_tokens` (`id`, `user_id`, `selector`, `token_hash`, `expires_at`) VALUES
-(4, 4, '137ca8fcef858c7867', '1d0dd22603e3456f9f3880daa329ae9de828293daf837ef84e78f1546afa6811', '2026-12-31 13:27:22');
 
 -- --------------------------------------------------------
 
@@ -725,21 +899,21 @@ CREATE TABLE `services` (
 --
 
 INSERT INTO `services` (`id`, `category_id`, `name`, `description`, `details`, `image`, `pricing_type`, `price`, `unit_label`, `is_active`, `created_at`) VALUES
-(1, 1, 'Standard Menu', 'Three-course buffet with two main dishes, rice, salad, naan, one dessert and soft drinks.', 'Charged per guest', 'assets/images/services/catering.svg', 'per_guest', 1200.00, 'guest', 1, '2026-12-01 06:08:51'),
-(2, 1, 'Premium Menu', 'Four main dishes, BBQ live counter, two desserts, soft drinks and tea/coffee service.', 'Charged per guest', 'assets/images/services/catering.svg', 'per_guest', 1800.00, 'guest', 1, '2026-12-01 06:08:51'),
-(3, 1, 'Deluxe Royal Menu', 'Six main dishes, live BBQ and pasta counters, three desserts, mocktail bar and tea/coffee service.', 'Charged per guest', 'assets/images/services/catering.svg', 'per_guest', 2500.00, 'guest', 1, '2026-12-01 06:08:51'),
-(4, 2, 'Classic Floral Decoration', 'Fresh and artificial floral arrangements for entrance, tables and photo corner.', 'Single package for the whole hall', 'assets/images/services/decoration.svg', 'fixed', 40000.00, NULL, 1, '2026-12-01 06:08:51'),
-(5, 2, 'Royal Stage & Hall Decoration', 'Full hall theme, floral stage backdrop, aisle runner, table centrepieces and entrance arch.', 'Single package for the whole hall', 'assets/images/services/decoration.svg', 'fixed', 85000.00, NULL, 1, '2026-12-01 06:08:51'),
-(6, 3, 'Basic Photography', 'One photographer for up to 4 hours with 150 edited photos in a digital gallery.', 'Up to 4 hours', 'assets/images/services/photography.svg', 'fixed', 25000.00, NULL, 1, '2026-12-01 06:08:51'),
-(7, 3, 'Premium Photography', 'Two photographers for the full event, pre-event shoot and a printed 30-page album.', 'Full event coverage', 'assets/images/services/photography.svg', 'fixed', 55000.00, NULL, 1, '2026-12-01 06:08:51'),
-(8, 4, 'Highlights Videography', 'One videographer with a 5-minute highlight film.', 'Up to 4 hours', 'assets/images/services/videography.svg', 'fixed', 35000.00, NULL, 1, '2026-12-01 06:08:51'),
-(9, 4, 'Cinematic Videography', 'Two cameras, drone shots, a 15-minute cinematic film and full-length recording.', 'Full event coverage', 'assets/images/services/videography.svg', 'fixed', 70000.00, NULL, 1, '2026-12-01 06:08:51'),
-(10, 5, 'Standard Sound System', 'Speakers, two wireless microphones and a sound operator.', 'Full event', 'assets/images/services/sound.svg', 'fixed', 15000.00, NULL, 1, '2026-12-01 06:08:51'),
-(11, 5, 'Professional DJ & Sound', 'Line-array speakers, DJ console, four microphones and a professional DJ.', 'Full event', 'assets/images/services/sound.svg', 'fixed', 30000.00, NULL, 1, '2026-12-01 06:08:51'),
-(12, 6, 'Standard Stage', 'Raised stage with sofa seating and basic backdrop.', 'Standard size', 'assets/images/services/stage.svg', 'fixed', 20000.00, NULL, 1, '2026-12-01 06:08:51'),
-(13, 6, 'Royal Stage', 'Large raised stage with royal throne seating, LED backdrop and floral runway.', 'Large size', 'assets/images/services/stage.svg', 'fixed', 45000.00, NULL, 1, '2026-12-01 06:08:51'),
-(14, 7, 'Ambient Lighting', 'Warm uplighters and fairy-light ceiling.', 'Whole hall', 'assets/images/services/lighting.svg', 'fixed', 18000.00, NULL, 1, '2026-12-01 06:08:51'),
-(15, 7, 'Premium Truss & Effects Lighting', 'Moving heads, truss lighting, dance-floor effects and a lighting operator.', 'Whole hall', 'assets/images/services/lighting.svg', 'fixed', 40000.00, NULL, 1, '2026-12-01 06:08:51'),
+(1, 1, 'Standard Menu', 'Three-course buffet with two main dishes, rice, salad, naan, one dessert and soft drinks.', 'Charged per guest', 'uploads/services/5a2af57d421e3c9a624c3a94.png', 'per_guest', 1200.00, 'guest', 1, '2026-12-01 06:08:51'),
+(2, 1, 'Premium Menu', 'Four main dishes, BBQ live counter, two desserts, soft drinks and tea/coffee service.', 'Charged per guest', 'uploads/services/f6cb8bb9900d202ba748737f.png', 'per_guest', 1800.00, 'guest', 1, '2026-12-01 06:08:51'),
+(3, 1, 'Deluxe Royal Menu', 'Six main dishes, live BBQ and pasta counters, three desserts, mocktail bar and tea/coffee service.', 'Charged per guest', 'uploads/services/8db7e567d4fb57d12f814207.png', 'per_guest', 2500.00, 'guest', 1, '2026-12-01 06:08:51'),
+(4, 2, 'Classic Floral Decoration', 'Fresh and artificial floral arrangements for entrance, tables and photo corner.', 'Single package for the whole hall', 'uploads/services/3d2614fbfe31ab5b8d2a7618.png', 'fixed', 40000.00, NULL, 1, '2026-12-01 06:08:51'),
+(5, 2, 'Royal Stage & Hall Decoration', 'Full hall theme, floral stage backdrop, aisle runner, table centrepieces and entrance arch.', 'Single package for the whole hall', 'uploads/services/f8f0ffe567653cc9262346c0.png', 'fixed', 85000.00, NULL, 1, '2026-12-01 06:08:51'),
+(6, 3, 'Basic Photography', 'One photographer for up to 4 hours with 150 edited photos in a digital gallery.', 'Up to 4 hours', 'uploads/services/051636c735bcb010f962bc40.png', 'fixed', 25000.00, NULL, 1, '2026-12-01 06:08:51'),
+(7, 3, 'Premium Photography', 'Two photographers for the full event, pre-event shoot and a printed 30-page album.', 'Full event coverage', 'uploads/services/8c5d23f3634798fe6e4f6e0d.png', 'fixed', 55000.00, NULL, 1, '2026-12-01 06:08:51'),
+(8, 4, 'Highlights Videography', 'One videographer with a 5-minute highlight film.', 'Up to 4 hours', 'uploads/services/8546a802dfbea356ac233183.png', 'fixed', 35000.00, NULL, 1, '2026-12-01 06:08:51'),
+(9, 4, 'Cinematic Videography', 'Two cameras, drone shots, a 15-minute cinematic film and full-length recording.', 'Full event coverage', 'uploads/services/5e720aa54c7e7ba70bd23560.png', 'fixed', 70000.00, NULL, 1, '2026-12-01 06:08:51'),
+(10, 5, 'Standard Sound System', 'Speakers, two wireless microphones and a sound operator.', 'Full event', 'uploads/services/ccd1a47744d6797df2cda02c.png', 'fixed', 15000.00, NULL, 1, '2026-12-01 06:08:51'),
+(11, 5, 'Professional DJ & Sound', 'Line-array speakers, DJ console, four microphones and a professional DJ.', 'Full event', 'uploads/services/c54dc653428c7cbb348c1d09.png', 'fixed', 30000.00, NULL, 1, '2026-12-01 06:08:51'),
+(12, 6, 'Standard Stage', 'Raised stage with sofa seating and basic backdrop.', 'Standard size', 'uploads/services/ab320493d2d4b7ad4f3592e9.png', 'fixed', 20000.00, NULL, 1, '2026-12-01 06:08:51'),
+(13, 6, 'Royal Stage', 'Large raised stage with royal throne seating, LED backdrop and floral runway.', 'Large size', 'uploads/services/b10fb6a97cb69862cf18d0de.png', 'fixed', 45000.00, NULL, 1, '2026-12-01 06:08:51'),
+(14, 7, 'Ambient Lighting', 'Warm uplighters and fairy-light ceiling.', 'Whole hall', 'uploads/services/5b1ad49c9eb7b67c4cf13dfe.png', 'fixed', 18000.00, NULL, 1, '2026-12-01 06:08:51'),
+(15, 7, 'Premium Truss & Effects Lighting', 'Moving heads, truss lighting, dance-floor effects and a lighting operator.', 'Whole hall', 'uploads/services/e5df0064d06b86518f213183.png', 'fixed', 40000.00, NULL, 1, '2026-12-01 06:08:51'),
 (16, 8, 'Extra Round Tables (10 seats)', 'Additional decorated round tables with chairs.', 'Price per table', 'assets/images/services/equipment.svg', 'per_unit', 3500.00, 'table', 1, '2026-12-01 06:08:51'),
 (17, 8, 'Portable Heaters / Coolers', 'Heaters or coolers for outdoor or large areas.', 'Price per unit', 'assets/images/services/equipment.svg', 'per_unit', 4000.00, 'unit', 1, '2026-12-01 06:08:51'),
 (18, 8, 'Generator Backup (Extra)', 'Additional generator for the event area.', 'Single unit', 'assets/images/services/equipment.svg', 'fixed', 12000.00, NULL, 1, '2026-12-01 06:08:51');
@@ -829,8 +1003,9 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `full_name`, `email`, `phone`, `password_hash`, `role`, `status`, `profile_image`, `reset_token_hash`, `reset_expires`, `created_at`, `updated_at`) VALUES
-(3, 'Ajwa Zeenat', 'admin@gmail.com', '03250794101', '$2y$10$H6LcIGcE8XM9hiO7Efiej.uy2Djg2agwYTWEfS.A3SNAe3Q9K2qZK', 'admin', 'active', NULL, NULL, NULL, '2026-12-01 08:24:30', '2026-12-01 08:26:02'),
-(4, 'Anni', 'user@gmail.com', '03250794101', '$2y$10$mMYjE.Z0ACux2Oo9l0URxeM9KGlUoqNI7KVtaTMnr5lXIazboEsN2', 'customer', 'active', 'uploads/profiles/d6dcfd28b410a318f7a5be22.jpg', NULL, NULL, '2026-12-01 08:27:12', '2026-12-01 08:27:36');
+(3, 'Ajwa Zeenat', 'admin@gmail.com', '03250794101', '$2y$10$H6LcIGcE8XM9hiO7Efiej.uy2Djg2agwYTWEfS.A3SNAe3Q9K2qZK', 'admin', 'active', 'uploads/profiles/cabd2e2739bd76daeb051585.jpg', NULL, NULL, '2026-12-01 08:24:30', '2026-12-02 08:28:31'),
+(4, 'Anni', 'user@gmail.com', '03250794101', '$2y$10$mMYjE.Z0ACux2Oo9l0URxeM9KGlUoqNI7KVtaTMnr5lXIazboEsN2', 'customer', 'active', 'uploads/profiles/d6dcfd28b410a318f7a5be22.jpg', NULL, NULL, '2026-12-01 08:27:12', '2026-12-01 08:27:36'),
+(5, 'shaida', 'user1@gmail.com', '03250794101', '$2y$10$HMv9bpMcqOyjUvZ5x.j.CO0eJtQPRmGpsJAqIc4IOsf3imwhtE0Lu', 'customer', 'active', NULL, NULL, NULL, '2026-12-01 09:57:26', '2026-12-01 09:57:26');
 
 -- --------------------------------------------------------
 
@@ -870,9 +1045,9 @@ CREATE TABLE `website_settings` (
 --
 
 INSERT INTO `website_settings` (`setting_key`, `setting_value`, `updated_at`) VALUES
-('advance_payment_percent', '30', '2026-12-01 06:08:51'),
+('advance_payment_percent', '50', '2026-12-01 10:11:21'),
 ('advance_policy', 'An advance payment (default 30% of the estimated total) is required to confirm a reservation. The remaining balance is payable before the event date. Payments are accepted by cash or bank transfer and are counted only after verification by our team.', '2026-12-01 06:08:51'),
-('bank_account_details', 'Bank: Sample Bank Ltd\r\nAccount title: AjwaZeen Banquets\r\nIBAN: PK00 SAMP 0000 0000 0000 0000\r\n(Admin: replace with your real account details in Website Settings)', '2026-12-01 08:29:31'),
+('bank_account_details', 'Bank: Jazcash\r\nAccount title: Muhammad Ahmad Hassan\r\nIBAN: 0325-0794101', '2026-12-02 07:55:40'),
 ('bulk_discount_min_services', '4', '2026-12-01 06:08:51'),
 ('bulk_discount_percent', '5', '2026-12-01 06:08:51'),
 ('business_address', 'Blue Area, Jinnah Avenue, Islamabad, Pakistan', '2026-12-01 06:08:51'),
@@ -880,16 +1055,17 @@ INSERT INTO `website_settings` (`setting_key`, `setting_value`, `updated_at`) VA
 ('cancellation_policy', 'Pending requests can be cancelled at any time. Confirmed bookings can be cancelled online up to 7 days before the event date; later cancellations must be discussed with our team through Messages.', '2026-12-01 06:08:51'),
 ('contact_email', 'info@ajvazeen.local', '2026-12-01 06:08:51'),
 ('contact_map_embed', 'https://www.google.com/maps?q=33.7103,73.0551&output=embed', '2026-12-01 06:08:51'),
-('contact_phone', '+92 51 1234567', '2026-12-01 06:08:51'),
+('contact_phone', '+92 3250794101', '2026-12-01 11:02:44'),
 ('facebook_url', '', '2026-12-01 06:08:51'),
 ('included_hours', '5', '2026-12-01 06:08:51'),
 ('instagram_url', '', '2026-12-01 06:08:51'),
 ('logo', '', '2026-12-01 06:08:51'),
 ('min_notice_days', '2', '2026-12-01 06:08:51'),
 ('refund_policy', 'Verified advance payments are refundable according to the cancellation policy and the discretion of management. Refunds are processed manually by the admin after the cancellation is approved.', '2026-12-01 06:08:51'),
+('schema_refunds_v1', '1', '2026-12-03 06:42:21'),
 ('site_name', 'AjwaZeen Banquets', '2026-12-01 08:29:31'),
 ('tagline', 'Plan Smart. Celebrate Beautifully.', '2026-12-01 06:08:51'),
-('weekend_surcharge_percent', '10', '2026-12-01 06:08:51'),
+('weekend_surcharge_percent', '0', '2026-12-01 10:13:13'),
 ('whatsapp_number', '', '2026-12-01 06:08:51');
 
 --
@@ -1100,6 +1276,15 @@ ALTER TABLE `ratings`
   ADD KEY `provider_id` (`provider_id`);
 
 --
+-- Indexes for table `refunds`
+--
+ALTER TABLE `refunds`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uq_refund_booking` (`booking_id`),
+  ADD KEY `idx_refund_status` (`status`),
+  ADD KEY `idx_refund_user` (`user_id`);
+
+--
 -- Indexes for table `remember_tokens`
 --
 ALTER TABLE `remember_tokens`
@@ -1182,19 +1367,19 @@ ALTER TABLE `banquet_images`
 -- AUTO_INCREMENT for table `bookings`
 --
 ALTER TABLE `bookings`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
 -- AUTO_INCREMENT for table `booking_convenience_services`
 --
 ALTER TABLE `booking_convenience_services`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
 -- AUTO_INCREMENT for table `booking_services`
 --
 ALTER TABLE `booking_services`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
 
 --
 -- AUTO_INCREMENT for table `categories`
@@ -1224,7 +1409,7 @@ ALTER TABLE `convenience_services`
 -- AUTO_INCREMENT for table `conversations`
 --
 ALTER TABLE `conversations`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `event_categories`
@@ -1236,31 +1421,37 @@ ALTER TABLE `event_categories`
 -- AUTO_INCREMENT for table `feedback`
 --
 ALTER TABLE `feedback`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `messages`
 --
 ALTER TABLE `messages`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT for table `notifications`
 --
 ALTER TABLE `notifications`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=69;
 
 --
 -- AUTO_INCREMENT for table `payments`
 --
 ALTER TABLE `payments`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+
+--
+-- AUTO_INCREMENT for table `refunds`
+--
+ALTER TABLE `refunds`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `remember_tokens`
 --
 ALTER TABLE `remember_tokens`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `services`
@@ -1284,7 +1475,7 @@ ALTER TABLE `service_packages`
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- Constraints for dumped tables
@@ -1388,6 +1579,13 @@ ALTER TABLE `payments`
   ADD CONSTRAINT `fk_pay_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`);
 
 --
+-- Constraints for table `refunds`
+--
+ALTER TABLE `refunds`
+  ADD CONSTRAINT `fk_refund_booking` FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_refund_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
+
+--
 -- Constraints for table `remember_tokens`
 --
 ALTER TABLE `remember_tokens`
@@ -1404,38 +1602,6 @@ ALTER TABLE `services`
 --
 ALTER TABLE `service_packages`
   ADD CONSTRAINT `fk_pkg_cat` FOREIGN KEY (`event_category_id`) REFERENCES `event_categories` (`id`) ON DELETE SET NULL;
---
--- Table structure for table `refunds` (money returned after a booking is cancelled)
---
-
-CREATE TABLE IF NOT EXISTS `refunds` (
-  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `booking_id` int(10) UNSIGNED NOT NULL,
-  `user_id` int(10) UNSIGNED NOT NULL,
-  `status` enum('awaiting_details','requested','refunded','rejected') NOT NULL DEFAULT 'awaiting_details',
-  `account_title` varchar(120) DEFAULT NULL,
-  `bank_name` varchar(120) DEFAULT NULL,
-  `account_number` varchar(60) DEFAULT NULL,
-  `contact_phone` varchar(30) DEFAULT NULL,
-  `customer_note` varchar(250) DEFAULT NULL,
-  `amount` decimal(12,2) DEFAULT NULL,
-  `refund_reference` varchar(80) DEFAULT NULL,
-  `proof_path` varchar(255) DEFAULT NULL,
-  `admin_note` varchar(250) DEFAULT NULL,
-  `processed_by` int(10) UNSIGNED DEFAULT NULL,
-  `processed_at` datetime DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_refund_booking` (`booking_id`),
-  KEY `idx_refund_status` (`status`),
-  KEY `idx_refund_user` (`user_id`),
-  CONSTRAINT `fk_refund_booking` FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`) ON DELETE CASCADE,
-  CONSTRAINT `fk_refund_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-INSERT INTO `website_settings` (`setting_key`, `setting_value`) VALUES ('schema_refunds_v1', '1') ON DUPLICATE KEY UPDATE `setting_value` = '1';
-
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
