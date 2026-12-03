@@ -32,7 +32,7 @@ if ($f['max_price']) $chips[] = ['Up to ' . money($f['max_price']), ['max_price'
 if ($f['min_rating']) $chips[] = [rtrim(rtrim(number_format($f['min_rating'], 1), '0'), '.') . '+ stars', ['min_rating']];
 if ($f['date'] !== '') $chips[] = ['Free on ' . date('d M Y', strtotime($f['date'])), ['date']];
 foreach ($f['facilities'] as $fn) $chips[] = [$fn, [], $fn];
-$activeCount = count($chips);
+$activeCount = count($chips) + ($f['sort'] !== '' ? 1 : 0);
 $filtersOpen = get('filters_open') === '1';
 
 include APP_PATH . '/includes/header.php';
@@ -45,8 +45,6 @@ if ($layout === 'public') page_banner('Our Banquet Halls', 'Choose from our prem
     <button class="btn btn-outline-royal filter-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#filterBox" aria-expanded="<?= $filtersOpen ? 'true' : 'false' ?>" aria-controls="filterBox" aria-label="Toggle filters" title="Filters">
       <i class="bi bi-funnel"></i><?php if ($activeCount): ?><span class="filter-count"><?= $activeCount ?></span><?php endif; ?>
     </button>
-    <label class="small text-muted mb-0" for="fs">Sort by</label>
-    <select class="form-select form-select-sm w-auto" id="fs" name="sort" form="filterForm"><?php foreach ([''=>'Featured','price_asc'=>'Price: low to high','price_desc'=>'Price: high to low','capacity_asc'=>'Capacity: small to large','capacity_desc'=>'Capacity: large to small','rating_desc'=>'Top rated'] as $k => $l): ?><option value="<?= $k ?>" <?= $f['sort'] === $k ? 'selected' : '' ?>><?= $l ?></option><?php endforeach; ?></select>
   </div>
 </div>
 <div class="collapse<?= $filtersOpen ? ' show' : '' ?> mb-4" id="filterBox">
@@ -67,7 +65,8 @@ if ($layout === 'public') page_banner('Our Banquet Halls', 'Choose from our prem
         <div class="row g-2"><div class="col-6"><input type="number" min="0" step="1000" class="form-control form-control-sm" name="min_price" value="<?= $f['min_price'] ? (int)$f['min_price'] : '' ?>" placeholder="Min" aria-label="Minimum price"></div>
         <div class="col-6"><input type="number" min="0" step="1000" class="form-control form-control-sm" name="max_price" value="<?= $f['max_price'] ? (int)$f['max_price'] : '' ?>" placeholder="Max" aria-label="Maximum price"></div></div></div>
       <div class="col-12 col-md-6 col-xl-2"><label class="form-label small" for="frt">Rating</label><select class="form-select form-select-sm" id="frt" name="min_rating"><?php foreach (['0' => 'Any rating', '3' => '3 stars & up', '4' => '4 stars & up', '4.5' => '4.5 stars & up'] as $k => $l): ?><option value="<?= $k ?>" <?= (float)$k === $f['min_rating'] ? 'selected' : '' ?>><?= $l ?></option><?php endforeach; ?></select></div>
-      <?php if ($facilityNames): ?><div class="col-12 col-xl-7"><span class="form-label small d-block">Facilities</span>
+      <div class="col-12 col-md-6 col-xl-2"><label class="form-label small" for="fs">Sort by</label><select class="form-select form-select-sm" id="fs" name="sort"><?php foreach ([''=>'Featured','price_asc'=>'Price: low to high','price_desc'=>'Price: high to low','capacity_asc'=>'Capacity: small to large','capacity_desc'=>'Capacity: large to small','rating_desc'=>'Top rated'] as $k => $l): ?><option value="<?= $k ?>" <?= $f['sort'] === $k ? 'selected' : '' ?>><?= $l ?></option><?php endforeach; ?></select></div>
+      <?php if ($facilityNames): ?><div class="col-12 col-xl-5"><span class="form-label small d-block">Facilities</span>
         <div class="facility-list facility-list-horizontal" id="facList">
         <?php foreach ($facilityNames as $i => $fn): $checked = in_array($fn['facility_name'], $f['facilities'], true); ?><div class="form-check <?= ($i >= 6 && !$checked) ? 'fac-extra d-none' : '' ?>"><input class="form-check-input" type="checkbox" name="facilities[]" value="<?= e($fn['facility_name']) ?>" id="ff<?= $i ?>" <?= $checked ? 'checked' : '' ?>><label class="form-check-label small" for="ff<?= $i ?>"><?= e($fn['facility_name']) ?></label></div><?php endforeach; ?>
         </div>
