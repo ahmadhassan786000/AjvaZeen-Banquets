@@ -66,7 +66,7 @@ $singleCats = []; foreach (db_all("SELECT * FROM service_categories") as $sc) if
 $packages = db_all("SELECT id, name FROM service_packages WHERE is_active = 1 ORDER BY price");
 
 // Baseline (A) values
-$A = ['banquet_id' => (int)get('banquet_id'), 'guests' => '', 'date' => '', 'start' => '18:00', 'end' => '23:00', 'package' => 0, 'svc' => []];
+$A = ['banquet_id' => (int)get('banquet_id'), 'guests' => '', 'date' => '', 'start' => DEFAULT_EVENT_START, 'end' => default_event_end(), 'package' => 0, 'svc' => []];
 if ($booking) {
     $A = ['banquet_id' => (int)$booking['banquet_id'], 'guests' => $booking['guests'], 'date' => $booking['event_date'], 'start' => substr($booking['start_time'], 0, 5), 'end' => substr($booking['end_time'], 0, 5), 'package' => (int)$booking['package_id'], 'svc' => []];
     foreach (db_all("SELECT service_id, quantity FROM booking_services WHERE booking_id = ? AND source = 'custom'", [$booking['id']]) as $r) $A['svc'][(int)$r['service_id']] = (int)$r['quantity'];

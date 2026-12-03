@@ -82,6 +82,7 @@
       el.checked = selected !== undefined;
       if (qty && selected !== undefined) qty.value = selected;
     });
+    if (draft.fields.end !== undefined) endTouched = true;   // keep the end time the customer saved
     capHint();
     draftActive = true;
     show(Number(draft.step));
@@ -165,10 +166,34 @@
     }
   }, 350);
 
+  // Event types: the list only offers what the chosen banquet is available for
+  const typeMap = (() => { try { return JSON.parse(form.dataset.eventTypes || '{}'); } catch (e) { return {}; } })();
+  function syncEventTypes() {
+    const r = form.querySelector('input[name=banquet_id]:checked'), sel = document.getElementById('category_id'), hint = document.getElementById('typeHint');
+    if (!sel) return;
+    const allowed = r && typeMap[r.value] ? typeMap[r.value].map(String) : null;   // null: no banquet chosen yet
+    [...sel.options].forEach((o) => { if (!o.value) return; const ok = !allowed || allowed.includes(o.value); o.disabled = !ok; o.hidden = !ok; });
+    if (sel.value && !(allowed === null || allowed.includes(sel.value))) sel.value = '';       // an earlier choice this banquet does not offer
+    if (allowed && allowed.length === 1 && !sel.value) sel.value = allowed[0];                   // only one possible type: pick it
+  }
+
   function capHint() {
     const r = form.querySelector('input[name=banquet_id]:checked'); const h = document.getElementById('capHint');
     h.textContent = r ? `Capacity ${r.dataset.capacity}${Number(r.dataset.min) > 1 ? ', minimum ' + r.dataset.min : ''} guests` : '';
+    syncEventTypes();   // runs on load, on draft restore and whenever the banquet changes
   }
+
+  // Default event length: the end time follows the start time (start + default hours) until the customer picks an end time
+  const defaultHours = Number(form.dataset.defaultHours) || 4, startEl = $('#start'), endEl = $('#end');
+  const toMin = (t) => { const p = String(t || '').split(':'); return p.length >= 2 ? Number(p[0]) * 60 + Number(p[1]) : NaN; };
+  let endTouched = !(toMin(endEl.value) - toMin(startEl.value) === defaultHours * 60);   // a different length was already chosen / saved
+  endEl.addEventListener('input', () => { if (!endEl.dataset.auto) endTouched = true; });
+  startEl.addEventListener('change', () => {
+    const s = toMin(startEl.value); if (endTouched || isNaN(s)) return;
+    const e = Math.min(s + defaultHours * 60, 23 * 60 + 59);                                   // events finish on the same day
+    endEl.dataset.auto = '1'; endEl.value = String(Math.floor(e / 60)).padStart(2, '0') + ':' + String(e % 60).padStart(2, '0');
+    endEl.dispatchEvent(new Event('input', { bubbles: true })); delete endEl.dataset.auto;
+  });
 
   async function validStep(n) {
     if (n === 1 && !form.querySelector('input[name=banquet_id]:checked')) { Swal.fire({ icon: 'info', title: 'Select a banquet', confirmButtonColor: '#4b1d8f' }); return false; }

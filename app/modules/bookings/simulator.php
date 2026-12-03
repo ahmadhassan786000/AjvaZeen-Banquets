@@ -12,7 +12,7 @@ if (is_post() && post('action') === 'apply') {
     list($ok, $msg) = booking_apply_config($bk['id'], $cu['id'], $in, $price);
     flash($ok ? 'success' : 'danger', $msg); redirect($ok ? 'customer/booking?id=' . $bk['id'] : 'customer/simulator');
 }
-$a = array('banquet_id' => 0, 'event_date' => '', 'start_time' => '18:00', 'end_time' => '23:00', 'guests' => 100, 'svc' => array());
+$a = array('banquet_id' => 0, 'event_date' => '', 'start_time' => DEFAULT_EVENT_START, 'end_time' => default_event_end(), 'guests' => 100, 'svc' => array());
 $first = db_val('SELECT id FROM banquets WHERE is_active=1 ORDER BY name LIMIT 1'); $a['banquet_id'] = (int)$first;
 if ($bk) {
     $a = array('banquet_id' => (int)$bk['banquet_id'], 'event_date' => $bk['event_date'], 'start_time' => $bk['start_time'], 'end_time' => $bk['end_time'], 'guests' => (int)$bk['guests'], 'svc' => array());

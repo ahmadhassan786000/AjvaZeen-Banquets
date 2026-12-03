@@ -16,6 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $errors = clean_errors([v_text($name, 'Name', 3, 100), v_phone($phone), v_email($email), v_text($special, 'Special requirements', 0, 1500)]);
     if (!db_val("SELECT COUNT(*) FROM event_categories WHERE id = ? AND is_active = 1", [$category_id])) $errors[] = 'Select a valid event type.';
+    elseif ($in['banquet_id'] && !in_array($category_id, banquet_allowed_event_types($in['banquet_id']), true)) $errors[] = 'The selected banquet is not available for that event type. Please choose one of the event types it offers.';
     if (empty($_POST['agree'])) $errors[] = 'Please accept the terms and cancellation policy.';
     $est = calc_estimate($in, true);
     $errors = array_merge($errors, $est['errors']);
@@ -74,6 +75,8 @@ unset($_SESSION['reservation_submitted']);
 $banquets = db_all("SELECT id, name, city, capacity, min_guests, base_price FROM banquets WHERE status = 'active' ORDER BY name");
 foreach ($banquets as &$bq) $bq['cover'] = banquet_cover($bq['id']); unset($bq);
 $cats = db_all("SELECT id, name FROM event_categories WHERE is_active = 1 ORDER BY id");
+$_tm = banquet_event_type_map(); $typeMap = [];   // banquet id => event type ids it offers (the form only lists these)
+foreach ($banquets as $_b) $typeMap[(int)$_b['id']] = $_tm['map'][(int)$_b['id']] ?? $_tm['all'];
 $svcCats = db_all("SELECT * FROM service_categories ORDER BY sort_order");
 $services = db_all("SELECT * FROM services WHERE is_active = 1 ORDER BY category_id, price");
 $packages = db_all("SELECT * FROM service_packages WHERE is_active = 1 ORDER BY price");
@@ -92,7 +95,7 @@ foreach ($errors as $er): ?><div class="alert alert-danger alert-dismissible fad
     <?php foreach (['Banquet', 'Event', 'Your details', 'Services', 'Convenience', 'Review cost', 'Submit'] as $i => $l): ?><div class="step-pill" data-pill="<?= $i + 1 ?>"><span class="dot"><?= $i + 1 ?></span><span class="d-none d-md-inline"><?= $l ?></span></div><?php endforeach; ?>
   </div></div>
 
-  <form method="post" id="reserveForm" novalidate data-once data-user-id="<?= (int)$user['id'] ?>" data-clear-draft="<?= $clearReservationDraft ? '1' : '0' ?>">
+  <form method="post" id="reserveForm" novalidate data-once data-user-id="<?= (int)$user['id'] ?>" data-clear-draft="<?= $clearReservationDraft ? '1' : '0' ?>" data-event-types="<?= e(json_encode($typeMap)) ?>" data-default-hours="<?= (int)DEFAULT_EVENT_HOURS ?>">
     <?= csrf_field() ?>
     <!-- Step 1 -->
     <section class="wizard-step card p-4" data-step="1"><h2 class="h5 font-display">Step 1: Select banquet</h2>
@@ -106,10 +109,10 @@ foreach ($errors as $er): ?><div class="alert alert-danger alert-dismissible fad
     <!-- Step 2 -->
     <section class="wizard-step card p-4 d-none" data-step="2"><h2 class="h5 font-display">Step 2: Event information</h2>
       <div class="row g-3">
-        <div class="col-md-6"><label class="form-label" for="category_id">Event type</label><select class="form-select" id="category_id" name="category_id" required><option value="">Select type</option><?php foreach ($cats as $c): ?><option value="<?= $c['id'] ?>" <?= (int)old('category_id') === (int)$c['id'] ? 'selected' : '' ?>><?= e($c['name']) ?></option><?php endforeach; ?></select></div>
+        <div class="col-md-6"><label class="form-label" for="category_id">Event type</label><select class="form-select" id="category_id" name="category_id" required><option value="">Select type</option><?php foreach ($cats as $c): ?><option value="<?= $c['id'] ?>" <?= (int)old('category_id') === (int)$c['id'] ? 'selected' : '' ?>><?= e($c['name']) ?></option><?php endforeach; ?></select><div class="form-text" id="typeHint"></div></div>
         <div class="col-md-6"><label class="form-label" for="event_date">Event date</label><input type="date" class="form-control" id="event_date" name="event_date" min="<?= date('Y-m-d', strtotime('+' . (int)setting('min_notice_days', 2) . ' days')) ?>" value="<?= e(old('event_date')) ?>" required></div>
-        <div class="col-md-4"><label class="form-label" for="start">Start time</label><input type="time" class="form-control" id="start" name="start" value="<?= e(old('start', '18:00')) ?>" required></div>
-        <div class="col-md-4"><label class="form-label" for="end">End time</label><input type="time" class="form-control" id="end" name="end" value="<?= e(old('end', '23:00')) ?>" required></div>
+        <div class="col-md-4"><label class="form-label" for="start">Start time</label><input type="time" class="form-control" id="start" name="start" value="<?= e(old('start', DEFAULT_EVENT_START)) ?>" required></div>
+        <div class="col-md-4"><label class="form-label" for="end">End time</label><input type="time" class="form-control" id="end" name="end" value="<?= e(old('end', default_event_end())) ?>" required></div>
         <div class="col-md-4"><label class="form-label" for="guests">Expected guests</label><input type="number" class="form-control" id="guests" name="guests" min="1" max="5000" value="<?= e(old('guests')) ?>" required><div class="form-text" id="capHint"></div></div>
         <div class="col-12"><div id="availBox" class="small" aria-live="polite"></div></div>
       </div></section>

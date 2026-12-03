@@ -77,3 +77,18 @@ function render_banquet_card($b, $area = 'public') {
     </div>
     <?php return ob_get_clean();
 }
+
+// Default end time shown in the forms: DEFAULT_EVENT_START + DEFAULT_EVENT_HOURS (18:00 -> 22:00)
+function default_event_end() { return date('H:i', strtotime(DEFAULT_EVENT_START . ' +' . DEFAULT_EVENT_HOURS . ' hours')); }
+
+// Event types each banquet offers (admin: Banquet > Available event types). A banquet with none configured accepts every active event type.
+function banquet_event_type_map() {
+    $all = array_map('intval', array_column(db_all("SELECT id FROM event_categories WHERE is_active = 1 ORDER BY id"), 'id'));
+    $map = [];
+    foreach (db_all("SELECT bc.banquet_id, bc.category_id FROM banquet_categories bc JOIN event_categories c ON c.id = bc.category_id WHERE c.is_active = 1 ORDER BY bc.category_id") as $r) $map[(int)$r['banquet_id']][] = (int)$r['category_id'];
+    return ['map' => $map, 'all' => $all];
+}
+function banquet_allowed_event_types($banquet_id) {
+    $t = banquet_event_type_map();
+    return $t['map'][(int)$banquet_id] ?? $t['all'];
+}

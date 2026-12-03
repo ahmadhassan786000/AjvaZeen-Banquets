@@ -34,7 +34,7 @@ echo $layout === 'public' ? '<section class="section"><div class="container">' :
     <?php if ($area === 'customer'): ?>
       <div class="card p-3 mb-3"><h2 class="h6">Check availability</h2>
         <div class="row g-2"><div class="col-12"><input type="date" class="form-control" id="avDate" min="<?= date('Y-m-d') ?>" aria-label="Event date"></div>
-          <div class="col-6"><input type="time" class="form-control" id="avStart" value="18:00" aria-label="Start time"></div><div class="col-6"><input type="time" class="form-control" id="avEnd" value="23:00" aria-label="End time"></div>
+          <div class="col-6"><input type="time" class="form-control" id="avStart" value="<?= DEFAULT_EVENT_START ?>" aria-label="Start time"></div><div class="col-6"><input type="time" class="form-control" id="avEnd" value="<?= default_event_end() ?>" aria-label="End time"></div>
           <div class="col-12"><button class="btn btn-outline-royal w-100" id="avBtn" type="button">Check Availability</button></div></div>
         <div id="avResult" class="small mt-2" aria-live="polite"></div></div>
       <a class="btn btn-royal btn-lg w-100" href="<?= url('customer/reserve?banquet=' . $id) ?>">Reserve this banquet</a>

@@ -6,6 +6,8 @@ define('APP_VERSION', '1.0.0');
 define('ROLE_CUSTOMER', 'customer');
 define('ROLE_ADMIN', 'admin');
 
+define('DEFAULT_EVENT_START', '18:00');   // start time pre-filled in the booking forms
+define('DEFAULT_EVENT_HOURS', 4);          // default event length in hours (end time = start + this)
 define('BOOKING_STATUSES', ['pending', 'confirmed', 'rejected', 'cancelled', 'completed']);
 define('PAYMENT_STATUSES', ['pending', 'verified', 'rejected']);
 define('COMPLAINT_STATUSES', ['open', 'in_progress', 'resolved', 'closed']);

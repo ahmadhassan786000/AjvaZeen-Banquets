@@ -4,7 +4,7 @@ $banquets = db_all('SELECT id, name, city, capacity, min_guests, base_price FROM
 $cats = event_categories();
 $src = is_post() ? $_POST : $_GET;
 $in = array('banquet_id' => (int)(isset($src['banquet_id']) ? $src['banquet_id'] : (isset($src['banquet']) ? $src['banquet'] : 0)), 'category_id' => (int)(isset($src['category_id']) ? $src['category_id'] : (isset($src['type']) ? $src['type'] : 0)),
-    'event_date' => isset($src['event_date']) ? trim($src['event_date']) : (isset($src['date']) ? trim($src['date']) : ''), 'start_time' => isset($src['start_time']) ? trim($src['start_time']) : '18:00', 'end_time' => isset($src['end_time']) ? trim($src['end_time']) : '23:00',
+    'event_date' => isset($src['event_date']) ? trim($src['event_date']) : (isset($src['date']) ? trim($src['date']) : ''), 'start_time' => isset($src['start_time']) ? trim($src['start_time']) : DEFAULT_EVENT_START, 'end_time' => isset($src['end_time']) ? trim($src['end_time']) : default_event_end(),
     'guests' => (int)(isset($src['guests']) ? $src['guests'] : 0), 'contact_name' => isset($src['contact_name']) ? trim($src['contact_name']) : $cu['full_name'], 'contact_phone' => isset($src['contact_phone']) ? trim($src['contact_phone']) : $cu['phone'],
     'contact_email' => isset($src['contact_email']) ? trim($src['contact_email']) : $cu['email'], 'special_requirements' => isset($src['special_requirements']) ? trim($src['special_requirements']) : '',
     'package_id' => (int)(isset($src['package_id']) ? $src['package_id'] : (isset($src['package']) ? $src['package'] : 0)));
