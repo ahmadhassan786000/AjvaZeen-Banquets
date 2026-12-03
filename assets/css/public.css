@@ -49,6 +49,7 @@
 .package-card ul li { padding: .25rem 0; font-size: .92rem; }
 .package-card ul li i { color: var(--az-gold); margin-right: .4rem; }
 .service-card img { width: 100%; height: 150px; object-fit: cover; border-radius: 14px 14px 0 0; }
+.service-card .card-body h3 { color: var(--az-purple-deep); font-size: 1.05rem; font-weight: 700; line-height: 1.25; }
 .gallery-main { width: 100%; height: 430px; object-fit: cover; border-radius: 20px; }
 .gallery-thumb { width: 100%; height: 90px; object-fit: cover; border-radius: 12px; cursor: pointer; opacity: .8; border: 2px solid transparent; }
 .gallery-thumb.active, .gallery-thumb:hover { opacity: 1; border-color: var(--az-gold); }
@@ -76,7 +77,7 @@
 .login-shell {
   width: 100%;
   max-width: 980px;
-  min-height: 620px;
+  min-height: 580px;
   display: grid;
   grid-template-columns: 40% 60%;
   overflow: hidden;
@@ -87,7 +88,7 @@
 }
 .login-brand {
   position: relative;
-  min-height: 620px;
+  min-height: 580px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -310,7 +311,7 @@
 .signup-shell {
   width: 100%;
   max-width: 980px;
-  min-height: 680px;
+  min-height: 640px;
   display: grid;
   grid-template-columns: 40% 60%;
   overflow: hidden;
@@ -319,7 +320,7 @@
   border-radius: 24px;
   box-shadow: 0 28px 70px rgba(45, 17, 102, .22);
 }
-.signup-shell .login-brand { min-height: 680px; }
+.signup-shell .login-brand { min-height: 640px; }
 .signup-form-panel { padding: clamp(2rem, 4vw, 3.25rem); }
 .signup-form-inner { max-width: 500px; }
 .signup-heading { margin-bottom: 1.15rem; }

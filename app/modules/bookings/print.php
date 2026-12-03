@@ -5,7 +5,7 @@ $a = booking_amounts($b);
 $svc = db_all('SELECT * FROM booking_services WHERE booking_id=?', 'i', array($b['id']));
 $cv = db_all("SELECT * FROM booking_convenience_services WHERE booking_id=? AND status<>'rejected'", 'i', array($b['id']));
 ?><!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Booking Summary <?= e($b['booking_ref']) ?></title>
-<link rel="stylesheet" href="<?= e(asset('vendor/bootstrap/css/bootstrap.min.css')) ?>"><link rel="stylesheet" href="<?= e(asset('css/style.css')) ?>"></head>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"><link rel="stylesheet" href="<?= e(asset('css/style.css')) ?>"></head>
 <body class="p-4" style="background:#fff"><div class="container" style="max-width:800px">
 <div class="d-flex justify-content-between align-items-center mb-3"><img src="<?= e(media(setting('logo_path'))) ?>" height="50" alt=""><button class="btn btn-royal no-print" data-print>Print / Save as PDF</button></div>
 <h3 class="font-serif">Booking Summary — <?= e($b['booking_ref']) ?></h3><p>Status: <?= status_badge($b['status']) ?></p>
