@@ -25,7 +25,7 @@ page_head('My Bookings', 'All your reservations in one place', '<a class="btn bt
       <td class="text-nowrap"><a class="btn btn-sm btn-outline-royal" href="<?= url('customer/booking/' . $b['id']) ?>">View</a>
         <a class="btn btn-sm btn-light" title="Payments" href="<?= url('customer/payments?booking=' . $b['id']) ?>"><i class="bi bi-credit-card"></i></a>
         <?php if ($b['status'] === 'completed'): $done = isset($reviewed[$b['id']]); ?><a class="btn btn-sm btn-light" title="<?= $done ? 'View your review' : 'Write a review' ?>" aria-label="<?= $done ? 'View your review' : 'Write a review' ?>" href="<?= url('customer/feedback?booking=' . $b['id']) ?>"><i class="bi <?= $done ? 'bi-star-fill' : 'bi-star' ?>" style="color:var(--az-gold)"></i></a><?php endif; ?>
-        <a class="btn btn-sm btn-light" title="Booking summary" target="_blank" href="<?= url('customer/booking/' . $b['id'] . '/print') ?>"><i class="bi bi-download"></i></a></td></tr>
+      </td></tr>
   <?php endforeach; ?>
   </tbody></table></div>
   <?php if (!$bookings): ?><div class="empty-state"><i class="bi bi-calendar-x"></i>No bookings yet. <a href="<?= url('customer/reserve') ?>">Create your first reservation</a>.</div><?php endif; ?>

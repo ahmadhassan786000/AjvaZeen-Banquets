@@ -33,8 +33,9 @@ body.layout-admin {
 @media (max-width: 991.98px) { .layout-admin .content-area { padding-top: 4.2rem; } }
 
 /* =====================================================================
-   Admin animations (all pages). Motion is switched off automatically for
-   people who prefer reduced motion (see the last block).
+   Admin animations - DASHBOARD ONLY (body.page-admin-dashboard). All other admin
+   pages have no animation. Motion is also switched off for people who prefer
+   reduced motion (see the last block).
    ===================================================================== */
 @keyframes azUp     { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
 @keyframes azIn     { from { opacity: 0; } to { opacity: 1; } }
@@ -46,76 +47,79 @@ body.layout-admin {
 @keyframes azShine  { from { background-position: -200% 0; } to { background-position: 200% 0; } }
 
 /* ---- page entrance ---- */
-.layout-admin .page-head { animation: azLeft .55s cubic-bezier(.2,.7,.2,1) both; }
-.layout-admin .page-title { position: relative; display: inline-block; }
-.layout-admin .page-title::after { content: ''; display: block; height: 3px; width: 100%; margin-top: .3rem; border-radius: 3px; background: linear-gradient(90deg, var(--az-purple), var(--az-champagne)); transform-origin: left; animation: ruleGrow .8s .25s cubic-bezier(.2,.7,.2,1) both; }
+.page-admin-dashboard .page-head { animation: azLeft .55s cubic-bezier(.2,.7,.2,1) both; }
+.page-admin-dashboard .page-title { position: relative; display: inline-block; }
+.page-admin-dashboard .page-title::after { content: ''; display: block; height: 3px; width: 100%; margin-top: .3rem; border-radius: 3px; background: linear-gradient(90deg, var(--az-purple), var(--az-champagne)); transform-origin: left; animation: ruleGrow .8s .25s cubic-bezier(.2,.7,.2,1) both; }
 @keyframes ruleGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.layout-admin .content-area > form,
-.layout-admin .content-area > .card,
-.layout-admin .content-area > .chat-shell,
-.layout-admin .content-area > .nav,
-.layout-admin .content-area > .row,
-.layout-admin .content-area > h2,
-.layout-admin .content-area > .alert-light { animation: azUp .6s cubic-bezier(.2,.7,.2,1) both; animation-delay: .12s; }
-.layout-admin .content-area > :nth-child(n+4) { animation-delay: .2s; }
-.layout-admin .content-area > :nth-child(n+6) { animation-delay: .28s; }
+.page-admin-dashboard .content-area > form,
+.page-admin-dashboard .content-area > .card,
+.page-admin-dashboard .content-area > .chat-shell,
+.page-admin-dashboard .content-area > .nav,
+.page-admin-dashboard .content-area > .row,
+.page-admin-dashboard .content-area > h2,
+.page-admin-dashboard .content-area > .alert-light { animation: azUp .6s cubic-bezier(.2,.7,.2,1) both; animation-delay: .12s; }
+.page-admin-dashboard .content-area > :nth-child(n+4) { animation-delay: .2s; }
+.page-admin-dashboard .content-area > :nth-child(n+6) { animation-delay: .28s; }
 /* cards in a row come in one after another */
-.layout-admin .row > [class*="col"] { animation: azUp .6s cubic-bezier(.2,.7,.2,1) both; }
-.layout-admin .row > [class*="col"]:nth-child(1) { animation-delay: .10s; }
-.layout-admin .row > [class*="col"]:nth-child(2) { animation-delay: .18s; }
-.layout-admin .row > [class*="col"]:nth-child(3) { animation-delay: .26s; }
-.layout-admin .row > [class*="col"]:nth-child(4) { animation-delay: .34s; }
-.layout-admin .row > [class*="col"]:nth-child(5) { animation-delay: .42s; }
-.layout-admin .row > [class*="col"]:nth-child(6) { animation-delay: .50s; }
-.layout-admin .row > [class*="col"]:nth-child(n+7) { animation-delay: .58s; }
+.page-admin-dashboard .row > [class*="col"] { animation: azUp .6s cubic-bezier(.2,.7,.2,1) both; }
+.page-admin-dashboard .row > [class*="col"]:nth-child(1) { animation-delay: .10s; }
+.page-admin-dashboard .row > [class*="col"]:nth-child(2) { animation-delay: .18s; }
+.page-admin-dashboard .row > [class*="col"]:nth-child(3) { animation-delay: .26s; }
+.page-admin-dashboard .row > [class*="col"]:nth-child(4) { animation-delay: .34s; }
+.page-admin-dashboard .row > [class*="col"]:nth-child(5) { animation-delay: .42s; }
+.page-admin-dashboard .row > [class*="col"]:nth-child(6) { animation-delay: .50s; }
+.page-admin-dashboard .row > [class*="col"]:nth-child(n+7) { animation-delay: .58s; }
 /* table rows fade in down the list */
-.layout-admin .table tbody tr { animation: azIn .5s ease both; }
-.layout-admin .table tbody tr:nth-child(1) { animation-delay: .20s; } .layout-admin .table tbody tr:nth-child(2) { animation-delay: .26s; }
-.layout-admin .table tbody tr:nth-child(3) { animation-delay: .32s; } .layout-admin .table tbody tr:nth-child(4) { animation-delay: .38s; }
-.layout-admin .table tbody tr:nth-child(5) { animation-delay: .44s; } .layout-admin .table tbody tr:nth-child(6) { animation-delay: .50s; }
-.layout-admin .table tbody tr:nth-child(7) { animation-delay: .56s; } .layout-admin .table tbody tr:nth-child(8) { animation-delay: .62s; }
-.layout-admin .table tbody tr:nth-child(n+9) { animation-delay: .68s; }
+.page-admin-dashboard .table tbody tr { animation: azIn .5s ease both; }
+.page-admin-dashboard .table tbody tr:nth-child(1) { animation-delay: .20s; } .page-admin-dashboard .table tbody tr:nth-child(2) { animation-delay: .26s; }
+.page-admin-dashboard .table tbody tr:nth-child(3) { animation-delay: .32s; } .page-admin-dashboard .table tbody tr:nth-child(4) { animation-delay: .38s; }
+.page-admin-dashboard .table tbody tr:nth-child(5) { animation-delay: .44s; } .page-admin-dashboard .table tbody tr:nth-child(6) { animation-delay: .50s; }
+.page-admin-dashboard .table tbody tr:nth-child(7) { animation-delay: .56s; } .page-admin-dashboard .table tbody tr:nth-child(8) { animation-delay: .62s; }
+.page-admin-dashboard .table tbody tr:nth-child(n+9) { animation-delay: .68s; }
 
 /* ---- hover and press feedback ---- */
-.layout-admin .stat-card { transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
-.layout-admin .stat-card:hover { transform: translateY(-5px); box-shadow: 0 16px 32px rgba(15,42,107,.16); border-color: #93c5fd; }
-.layout-admin .stat-card .icon { transition: transform .35s cubic-bezier(.3,1.6,.5,1), background-color .25s; }
-.layout-admin .stat-card:hover .icon { transform: rotate(-9deg) scale(1.14); background-color: #bfdbfe; }
-.layout-admin .card { transition: box-shadow .25s ease, border-color .25s ease; }
-.layout-admin .card:hover { box-shadow: 0 14px 30px rgba(15,42,107,.12); }
-.layout-admin .table tbody tr { transition: background-color .2s ease; }
-.layout-admin .table tbody tr:hover > * { background-color: #f1f6ff; }
-.layout-admin .list-group-item { transition: background-color .2s ease, padding-left .2s ease; }
-.layout-admin .list-group-item:hover { background: #f1f6ff; padding-left: 1.3rem; }
-.layout-admin .btn { transition: transform .15s ease, box-shadow .2s ease, background-color .2s ease, color .2s ease, border-color .2s ease; }
-.layout-admin .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(29,78,216,.22); }
-.layout-admin .btn:active { transform: translateY(0) scale(.97); box-shadow: none; }
-.layout-admin .btn:disabled, .layout-admin .btn.disabled { transform: none; box-shadow: none; }
-.layout-admin .btn-sm i, .layout-admin .btn i { transition: transform .25s ease; }
-.layout-admin .btn:hover i.bi-plus-lg { transform: rotate(90deg); }
-.layout-admin .btn:hover i.bi-pencil { transform: rotate(-12deg) scale(1.1); }
-.layout-admin .btn:hover i.bi-trash { transform: scale(1.15); }
-.layout-admin .badge { transition: transform .2s ease; } .layout-admin .badge:hover { transform: scale(1.08); }
-.layout-admin .form-control, .layout-admin .form-select { transition: border-color .2s ease, box-shadow .25s ease, transform .2s ease; }
-.layout-admin .form-control:focus, .layout-admin .form-select:focus { transform: translateY(-1px); }
-.layout-admin .thumb { transition: transform .3s ease; } .layout-admin .thumb:hover { transform: scale(1.6); position: relative; z-index: 3; box-shadow: 0 8px 20px rgba(0,0,0,.25); }
+.page-admin-dashboard .stat-card { transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+.page-admin-dashboard .stat-card:hover { transform: translateY(-5px); box-shadow: 0 16px 32px rgba(15,42,107,.16); border-color: #93c5fd; }
+.page-admin-dashboard .stat-card .icon { transition: transform .35s cubic-bezier(.3,1.6,.5,1), background-color .25s; }
+.page-admin-dashboard .stat-card:hover .icon { transform: rotate(-9deg) scale(1.14); background-color: #bfdbfe; }
+.page-admin-dashboard .card { transition: box-shadow .25s ease, border-color .25s ease; }
+.page-admin-dashboard .card:hover { box-shadow: 0 14px 30px rgba(15,42,107,.12); }
+.page-admin-dashboard .table tbody tr { transition: background-color .2s ease; }
+.page-admin-dashboard .table tbody tr:hover > * { background-color: #f1f6ff; }
+.page-admin-dashboard .list-group-item { transition: background-color .2s ease, padding-left .2s ease; }
+.page-admin-dashboard .list-group-item:hover { background: #f1f6ff; padding-left: 1.3rem; }
+.page-admin-dashboard .btn { transition: transform .15s ease, box-shadow .2s ease, background-color .2s ease, color .2s ease, border-color .2s ease; }
+.page-admin-dashboard .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(29,78,216,.22); }
+.page-admin-dashboard .btn:active { transform: translateY(0) scale(.97); box-shadow: none; }
+.page-admin-dashboard .btn:disabled, .page-admin-dashboard .btn.disabled { transform: none; box-shadow: none; }
+.page-admin-dashboard .btn-sm i, .page-admin-dashboard .btn i { transition: transform .25s ease; }
+.page-admin-dashboard .btn:hover i.bi-plus-lg { transform: rotate(90deg); }
+.page-admin-dashboard .btn:hover i.bi-pencil { transform: rotate(-12deg) scale(1.1); }
+.page-admin-dashboard .btn:hover i.bi-trash { transform: scale(1.15); }
+.page-admin-dashboard .badge { transition: transform .2s ease; } .page-admin-dashboard .badge:hover { transform: scale(1.08); }
+.page-admin-dashboard .form-control, .page-admin-dashboard .form-select { transition: border-color .2s ease, box-shadow .25s ease, transform .2s ease; }
+.page-admin-dashboard .form-control:focus, .page-admin-dashboard .form-select:focus { transform: translateY(-1px); }
+.page-admin-dashboard .thumb { transition: transform .3s ease; } .page-admin-dashboard .thumb:hover { transform: scale(1.6); position: relative; z-index: 3; box-shadow: 0 8px 20px rgba(0,0,0,.25); }
 
 /* the left menu is intentionally NOT animated */
 
 /* ---- popups, menus, messages ---- */
-.layout-admin .alert { animation: azDown .45s cubic-bezier(.2,.7,.2,1) both; }
-.layout-admin .flash-stack .alert { animation: flashIn .45s cubic-bezier(.2,.7,.2,1) both; }   /* floating messages slide in from the right */
-.modal.show .modal-dialog { animation: azPop .28s cubic-bezier(.2,.7,.2,1) both; }
-.dropdown-menu.show { animation: azIn .2s ease both; }   /* fade only: Bootstrap positions menus with a transform */
-.layout-admin .empty-state i, .layout-admin .chat-blank i { animation: azFloat 3s ease-in-out infinite; }
-.layout-admin .chat-row { animation: azPop .25s ease both; }
-.layout-admin .chat-conv { transition: background-color .2s ease, transform .2s ease; } .layout-admin .chat-conv:hover { transform: translateX(3px); }
+.page-admin-dashboard .alert { animation: azDown .45s cubic-bezier(.2,.7,.2,1) both; }
+.page-admin-dashboard .flash-stack .alert { animation: flashIn .45s cubic-bezier(.2,.7,.2,1) both; }   /* floating messages slide in from the right */
+.page-admin-dashboard .modal.show .modal-dialog { animation: azPop .28s cubic-bezier(.2,.7,.2,1) both; }
+.page-admin-dashboard .dropdown-menu.show { animation: azIn .2s ease both; }   /* fade only: Bootstrap positions menus with a transform */
+.page-admin-dashboard .empty-state i, .page-admin-dashboard .chat-blank i { animation: azFloat 3s ease-in-out infinite; }
+.page-admin-dashboard .chat-row { animation: azPop .25s ease both; }
+.page-admin-dashboard .chat-conv { transition: background-color .2s ease, transform .2s ease; } .page-admin-dashboard .chat-conv:hover { transform: translateX(3px); }
 
 /* ---- thin progress bar shown while the next page loads ---- */
-#azBar { position: fixed; top: 0; left: 0; height: 3px; width: 0; z-index: 2000; background: linear-gradient(90deg, #60a5fa, #1d4ed8, #60a5fa); background-size: 200% 100%; box-shadow: 0 0 10px rgba(37,99,235,.6); opacity: 0; transition: width .4s ease, opacity .3s ease; pointer-events: none; }
+body.page-admin-dashboard #azBar { position: fixed; top: 0; left: 0; height: 3px; width: 0; z-index: 2000; background: linear-gradient(90deg, #60a5fa, #1d4ed8, #60a5fa); background-size: 200% 100%; box-shadow: 0 0 10px rgba(37,99,235,.6); opacity: 0; transition: width .4s ease, opacity .3s ease; pointer-events: none; }
 #azBar.run { opacity: 1; animation: azShine 1.2s linear infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  .layout-admin *, .layout-admin *::before, .layout-admin *::after, .modal.show .modal-dialog, .dropdown-menu.show { animation: none !important; transition: none !important; }
-  .layout-admin .stat-card:hover, .layout-admin .btn:hover, .layout-admin .side-menu a:hover { transform: none; }
+  .page-admin-dashboard *, .page-admin-dashboard *::before, .page-admin-dashboard *::after, .page-admin-dashboard .modal.show .modal-dialog, .page-admin-dashboard .dropdown-menu.show { animation: none !important; transition: none !important; }
+  .page-admin-dashboard .stat-card:hover, .page-admin-dashboard .btn:hover, .page-admin-dashboard .side-menu a:hover { transform: none; }
 }
+
+/* every other admin page: messages simply appear (no slide-in) */
+.layout-admin:not(.page-admin-dashboard) .flash-stack .alert { animation: none; }

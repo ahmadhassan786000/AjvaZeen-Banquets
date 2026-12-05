@@ -21,7 +21,7 @@ $u = current_user();
   <?php if ($layout === 'customer' || ($layout === 'public' && is_customer_logged_in())): ?><link href="<?= asset('css/customer.css') ?>" rel="stylesheet"><?php endif; ?>
   <?php if ($layout === 'admin'): ?><link href="<?= asset('css/customer.css') ?>" rel="stylesheet"><link href="<?= asset('css/admin.css') ?>" rel="stylesheet"><?php endif; ?>
 </head>
-<body class="layout-<?= e($layout) ?>">
+<body class="layout-<?= e($layout) ?><?= ($layout === 'admin' && in_array($ROUTE_NAME ?? '', ['admin', 'admin/dashboard'], true)) ? ' page-admin-dashboard' : '' ?>">
 <?php if ($layout === 'public'): ?>
   <?php include APP_PATH . '/includes/' . (is_customer_logged_in() ? 'customer' : 'public') . '-navbar.php'; ?>
   <main>

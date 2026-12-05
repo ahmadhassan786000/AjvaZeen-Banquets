@@ -57,14 +57,14 @@ $groups = db_all("SELECT b.id, b.reference, b.customer_name, b.event_date, COUNT
     ORDER BY (SUM(r.status = 'pending') > 0) DESC, last_at DESC LIMIT 100");
 $reqs = $openInfo ? db_all("SELECT r.*, b.reference, b.customer_name, b.status AS bstatus FROM booking_convenience_services r JOIN bookings b ON b.id = r.booking_id WHERE r.booking_id = ? ORDER BY FIELD(r.status,'pending','approved','rejected','cancelled'), r.id", [$openBooking]) : [];
 $serviceCount = (int)db_val("SELECT COUNT(*) FROM convenience_services");
-$requestCount = (int)db_val("SELECT COUNT(DISTINCT booking_id) FROM booking_convenience_services");
+$requestCount = (int)db_val("SELECT COUNT(DISTINCT booking_id) FROM booking_convenience_services WHERE status = 'pending'");
 $page_title = 'Convenience Services'; $layout = 'admin';
 include APP_PATH . '/includes/header.php';
 page_head('Convenience Services', 'Manage available services and customer requests', $tab === 'services' ? '<a class="btn btn-royal" href="' . url('admin/convenience-form') . '"><i class="bi bi-plus-lg"></i> Add service</a>' : '');
 ?>
 <ul class="nav nav-pills mb-3">
-  <li class="nav-item"><a class="nav-link <?= $tab === 'services' ? 'active' : '' ?>" href="<?= url('admin/convenience?tab=services') ?>">All services <span class="badge bg-light text-dark"><?= $serviceCount ?></span></a></li>
-  <li class="nav-item"><a class="nav-link <?= $tab === 'requests' ? 'active' : '' ?>" href="<?= url('admin/convenience?tab=requests') ?>">Customer requests <span class="badge bg-light text-dark" title="Bookings with requests"><?= $requestCount ?></span></a></li>
+  <li class="nav-item"><a class="nav-link <?= $tab === 'services' ? 'active' : '' ?>" href="<?= url('admin/convenience?tab=services') ?>">All services</a></li>
+  <li class="nav-item"><a class="nav-link <?= $tab === 'requests' ? 'active' : '' ?>" href="<?= url('admin/convenience?tab=requests') ?>">Customer requests <span class="badge bg-light text-dark" title="Bookings with pending requests"><?= $requestCount ?></span></a></li>
 </ul>
 <?php if ($tab === 'services'): ?>
 <form class="row g-2 mb-3" method="get"><input type="hidden" name="tab" value="services"><div class="col-md-5"><input class="form-control" name="q" value="<?= e($q) ?>" placeholder="Search service name or description"></div>

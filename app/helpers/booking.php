@@ -107,3 +107,56 @@ function send_message($conversation_id, $sender_id, $role, $body) {
 function booking_accepts_payment($b) {
     return in_array($b['status'], ['confirmed', 'completed'], true) && booking_balance($b) > 0;
 }
+
+// ---------- Automatic completion ----------
+/**
+ * A confirmed booking becomes "completed" by itself once its end time has passed (e.g. 10:00-11:33 -> completed at 11:33).
+ * XAMPP has no scheduler, so this runs at the start of every normal page request (one small indexed query)
+ * and is skipped for the API polls (chat / notification bell). The customer gets a notification asking for a review.
+ * Safe to call repeatedly: the UPDATE only touches rows that are still "confirmed".
+ */
+function auto_complete_bookings() {
+    try {
+        $due = db_all("SELECT id, reference, user_id FROM bookings
+                       WHERE status = 'confirmed' AND event_date <= ? AND CONCAT(event_date, ' ', end_time) <= ?",
+                      [date('Y-m-d'), date('Y-m-d H:i:s')]);
+        foreach ($due as $b) {
+            if (db_exec("UPDATE bookings SET status = 'completed' WHERE id = ? AND status = 'confirmed'", [(int)$b['id']]) === 1) {
+                notify($b['user_id'], 'Event completed', 'Your event ' . $b['reference'] . ' is completed. Please share your feedback!',
+                       'customer/feedback?booking=' . (int)$b['id'], 'success');
+            }
+        }
+    } catch (Throwable $e) {
+        error_log('auto_complete_bookings: ' . $e->getMessage());
+    }
+}
+
+/**
+ * A booking that is still "pending" when its event start time arrives is rejected automatically with a reason,
+ * so requests never stay open after the event time. It does exactly what the admin's "Reject" does:
+ * status + reason, its convenience requests are cancelled, and a refund request is opened if (unexpectedly) money
+ * had been verified. The customer is notified and can book another date; admins get an information notice.
+ * Runs together with auto_complete_bookings() on normal page loads; the UPDATE only touches rows that are still "pending".
+ */
+function auto_reject_expired_pending() {
+    try {
+        $due = db_all("SELECT id, reference, user_id, customer_name FROM bookings
+                       WHERE status = 'pending' AND event_date <= ? AND CONCAT(event_date, ' ', start_time) <= ?",
+                      [date('Y-m-d'), date('Y-m-d H:i:s')]);
+        foreach ($due as $b) {
+            $id = (int)$b['id'];
+            $reason = 'Not confirmed before the event start time (rejected automatically).';
+            if (db_exec("UPDATE bookings SET status = 'rejected', cancellation_reason = ? WHERE id = ? AND status = 'pending'", [$reason, $id]) === 1) {
+                booking_cancel_cleanup($id);
+                refund_open_for_booking($id);
+                notify($b['user_id'], 'Booking not confirmed',
+                       'Your booking ' . $b['reference'] . ' was not confirmed before the event time, so it was rejected automatically. You can make a new reservation for another date.',
+                       'customer/booking/' . $id, 'warning');
+                notify_admins('Pending booking expired', $b['reference'] . ' (' . $b['customer_name'] . ') was rejected automatically because it was not confirmed before the event time.', 'admin/booking/' . $id, 'info');
+            }
+        }
+    } catch (Throwable $e) {
+        error_log('auto_reject_expired_pending: ' . $e->getMessage());
+    }
+}
+

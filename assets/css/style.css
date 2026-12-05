@@ -85,8 +85,9 @@ a:hover { color: var(--az-purple-deep); }
 
 /* ---- Flash messages: float at the TOP RIGHT, one line each, visible at any scroll position ---- */
 .flash-stack { position: fixed; top: 14px; right: 16px; left: auto; z-index: 1075; display: flex; flex-direction: column; align-items: flex-end; gap: .5rem; max-width: calc(100vw - 24px); pointer-events: none; }
-.flash-stack .alert { pointer-events: auto; position: relative; display: block; margin: 0; padding: .6rem 2.6rem .6rem 1rem; max-width: min(640px, calc(100vw - 24px)); border-width: 1px; border-radius: 12px; box-shadow: 0 12px 32px rgba(31, 11, 71, .24); white-space: nowrap; animation: flashIn .45s cubic-bezier(.2,.7,.2,1) both; }
-.flash-stack .alert .flash-text { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* one line; the full text is in the tooltip */
+.flash-stack .alert { pointer-events: auto; position: relative; display: block; margin: 0; padding: .6rem 2.6rem .6rem 1rem; width: max-content; max-width: calc(100vw - 32px); border-width: 1px; border-radius: 12px; box-shadow: 0 12px 32px rgba(31, 11, 71, .24); animation: flashIn .45s cubic-bezier(.2,.7,.2,1) both; }
+.flash-stack .alert .flash-text { display: block; white-space: nowrap; }   /* the whole message on ONE line */
+.flash-stack .alert.flash-wrap .flash-text { white-space: normal; }       /* only if the screen is too narrow for it (set by main.js), so nothing is ever cut off */
 .flash-stack .alert .btn-close { position: absolute; top: 50%; right: .5rem; transform: translateY(-50%); padding: .55rem; }
 body.layout-public .flash-stack, body.layout-customer .flash-stack { top: 82px; }      /* user side: just below the header */
 @keyframes flashIn { from { opacity: 0; transform: translateX(36px); } to { opacity: 1; transform: none; } }

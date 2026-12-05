@@ -74,6 +74,12 @@
     }
   });
 
+  // Flash messages stay on one line; if a message is wider than the screen it wraps instead of being cut off
+  document.querySelectorAll('.flash-stack .alert').forEach((el) => {
+    const t = el.querySelector('.flash-text');
+    if (t && el.scrollWidth > el.clientWidth + 1) el.classList.add('flash-wrap');
+  });
+
   // Flash messages (success / error / warning) disappear after 5 seconds
   document.querySelectorAll('.alert-dismissible').forEach((el) => {
     setTimeout(() => {

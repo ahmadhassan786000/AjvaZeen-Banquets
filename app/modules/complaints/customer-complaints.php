@@ -3,14 +3,14 @@ require APP_PATH . '/middleware/auth.php';
 $user = current_user();
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
-    $cat = post('category'); $pri = 'medium'; $subject = post('subject'); $desc = post('description'); $bk = (int)post('booking_id');
+    $cat = post('category'); $subject = post('subject'); $desc = post('description'); $bk = (int)post('booking_id');
     $errs = clean_errors([v_in($cat, ['booking', 'payment', 'service', 'banquet', 'staff', 'other'], 'category'), v_text($subject, 'Subject', 3, 150), v_text($desc, 'Description', 10, 3000)]);
     if (!$bk) $errs[] = 'Select a related booking.';
     elseif (!db_val("SELECT COUNT(*) FROM bookings WHERE id = ? AND user_id = ?", [$bk, $user['id']])) $errs[] = 'Invalid booking selected.';
     if ($errs) { foreach ($errs as $er) flash('danger', $er); redirect('customer/complaints'); }
     $ref = 'CP' . date('ymd') . strtoupper(substr(bin2hex(random_bytes(3)), 0, 4));
-    $id = db_insert("INSERT INTO complaints (reference, user_id, booking_id, category, priority, subject, description) VALUES (?,?,?,?,?,?,?)", [$ref, $user['id'], $bk ?: null, $cat, $pri, $subject, $desc]);
-    notify_admins('New complaint ' . $ref, $user['full_name'] . ': ' . $subject, 'admin/complaint/' . $id, $pri === 'high' ? 'danger' : 'warning');
+    $id = db_insert("INSERT INTO complaints (reference, user_id, booking_id, category, subject, description) VALUES (?,?,?,?,?,?)", [$ref, $user['id'], $bk ?: null, $cat, $subject, $desc]);
+    notify_admins('New complaint ' . $ref, $user['full_name'] . ': ' . $subject, 'admin/complaint/' . $id, 'warning');
     notify($user['id'], 'Complaint received', "We received your complaint $ref and will respond soon.", 'customer/complaint/' . $id, 'success');
     flash('success', "Complaint $ref submitted. We will respond as soon as possible.");
     redirect('customer/complaint/' . $id);
@@ -30,8 +30,8 @@ page_head('Complaint Management', 'Tell us about any issue and track the respons
         <div class="col-12"><label class="form-label" for="subject">Subject</label><input class="form-control" id="subject" name="subject" required minlength="3" maxlength="150"></div>
         <div class="col-12"><label class="form-label" for="description">Describe the issue</label><textarea class="form-control" id="description" name="description" rows="5" required minlength="10" maxlength="3000"></textarea></div>
         <div class="col-12"><button class="btn btn-royal w-100" type="submit" <?= !$bookings ? 'disabled' : '' ?>>Submit complaint</button></div></div></form></div></div></div>
-  <div class="col-lg-7"><div class="card"><div class="card-header">My complaints</div><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Ref</th><th>Subject</th><th>Priority</th><th>Status</th><th></th></tr></thead><tbody>
-    <?php foreach ($mine as $c): ?><tr><td><?= e($c['reference']) ?></td><td><?= e($c['subject']) ?><br><small class="text-muted"><?= fmt_date($c['created_at']) ?></small></td><td><?= ucfirst($c['priority']) ?></td><td><?= status_badge($c['status']) ?></td><td><a class="btn btn-sm btn-outline-royal" href="<?= url('customer/complaint/' . $c['id']) ?>">View</a></td></tr><?php endforeach; ?>
-    <?php if (!$mine): ?><tr><td colspan="5" class="text-muted p-4">No complaints submitted.</td></tr><?php endif; ?></tbody></table></div></div></div>
+  <div class="col-lg-7"><div class="card"><div class="card-header">My complaints</div><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Ref</th><th>Subject</th><th>Status</th><th></th></tr></thead><tbody>
+    <?php foreach ($mine as $c): ?><tr><td><?= e($c['reference']) ?></td><td><?= e($c['subject']) ?><br><small class="text-muted"><?= fmt_date($c['created_at']) ?></small></td><td><?= status_badge($c['status']) ?></td><td><a class="btn btn-sm btn-outline-royal" href="<?= url('customer/complaint/' . $c['id']) ?>">View</a></td></tr><?php endforeach; ?>
+    <?php if (!$mine): ?><tr><td colspan="4" class="text-muted p-4">No complaints submitted.</td></tr><?php endif; ?></tbody></table></div></div></div>
 </div>
 <?php include APP_PATH . '/includes/footer.php';

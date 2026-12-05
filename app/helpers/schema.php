@@ -62,7 +62,19 @@ function schema_conv_status_upgrade() {
     }
 }
 
+// Complaints no longer have a priority: remove the old column from existing databases.
+function schema_complaint_priority_upgrade() {
+    global $conn;
+    try {
+        $has = mysqli_query($conn, "SHOW COLUMNS FROM complaints LIKE 'priority'");
+        if ($has && mysqli_num_rows($has) > 0) mysqli_query($conn, "ALTER TABLE complaints DROP COLUMN priority");
+    } catch (Throwable $e) {
+        error_log('Schema upgrade (complaint priority) failed: ' . $e->getMessage());
+    }
+}
+
 function ensure_schema_updates() {
     schema_refunds_upgrade();
     schema_conv_status_upgrade();
+    schema_complaint_priority_upgrade();
 }

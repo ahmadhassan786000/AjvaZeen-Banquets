@@ -337,7 +337,6 @@ CREATE TABLE `complaints` (
   `user_id` int(10) UNSIGNED NOT NULL,
   `booking_id` int(10) UNSIGNED DEFAULT NULL,
   `category` enum('booking','payment','service','banquet','staff','other') NOT NULL DEFAULT 'other',
-  `priority` enum('low','medium','high') NOT NULL DEFAULT 'medium',
   `subject` varchar(150) NOT NULL,
   `description` text NOT NULL,
   `status` enum('open','in_progress','resolved','closed') NOT NULL DEFAULT 'open',

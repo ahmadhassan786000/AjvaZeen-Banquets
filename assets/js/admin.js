@@ -1,7 +1,10 @@
-/* Admin panel motion: number count-up, chart animation and a loading bar between pages */
+/* Admin DASHBOARD motion only: number count-up, chart animation and a loading bar */
 (function () {
   'use strict';
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const dashboard = document.body.classList.contains('page-admin-dashboard');
+  if (window.Chart && !dashboard) Chart.defaults.animation = false;   // reports etc.: charts appear at once
+  if (!dashboard) return;                                              // no motion on any other admin page
 
   // ---- charts draw themselves smoothly ----
   if (window.Chart && !reduce) {

@@ -34,11 +34,12 @@ if ($focus) {
 }
 $page_title = 'Feedback & Reviews'; $layout = 'customer';
 include APP_PATH . '/includes/header.php';
-page_head('Feedback & Reviews', 'Share your experience after a completed event');
-if ($focusNote): ?><div class="alert alert-info"><?= e($focusNote) ?></div><?php endif;
 ?>
-<div class="row g-4">
-  <div class="col-lg-5"><div class="card"><div class="card-header">Write a review</div><div class="card-body">
+<div class="row g-4 customer-sticky-layout">
+  <div class="col-lg-5"><div class="customer-sticky-panel">
+    <?php page_head('Feedback & Reviews', 'Share your experience after a completed event'); ?>
+    <?php if ($focusNote): ?><div class="alert alert-info"><?= e($focusNote) ?></div><?php endif; ?>
+    <div class="card customer-sticky-card"><div class="card-header">Write a review</div><div class="card-body">
     <?php if (!$eligible): ?><p class="text-muted mb-0">You have no completed bookings waiting for a review.</p>
     <?php else: ?><form method="post" enctype="multipart/form-data" class="needs-validation" novalidate data-once><?= csrf_field() ?>
       <div class="mb-3"><label class="form-label" for="booking_id">Booking</label><select class="form-select" id="booking_id" name="booking_id" required><?php foreach ($eligible as $b): ?><option value="<?= $b['id'] ?>" <?= (int)$b['id'] === $focus ? 'selected' : '' ?>><?= e($b['reference'] . ' - ' . $b['name'] . ' (' . $b['event_date'] . ')') ?></option><?php endforeach; ?></select></div>
@@ -53,8 +54,9 @@ if ($focusNote): ?><div class="alert alert-info"><?= e($focusNote) ?></div><?php
       </div>
       <div class="mb-3"><label class="form-label" for="review">Review</label><textarea class="form-control" id="review" name="review" rows="4" minlength="10" maxlength="2000" required></textarea></div>
       <div class="mb-3"><label class="form-label" for="image">Photo (optional)</label><input type="file" class="form-control" id="image" name="image" accept=".jpg,.jpeg,.png,.webp"></div>
-      <button class="btn btn-royal w-100" type="submit">Submit review</button></form><?php endif; ?></div></div></div>
-  <div class="col-lg-7"><div class="card"><div class="card-header">My reviews</div><div class="card-body">
+      <button class="btn btn-royal w-100" type="submit">Submit review</button></form><?php endif; ?></div></div>
+  </div></div>
+  <div class="col-lg-7 customer-sticky-content"><div class="card"><div class="card-header">My reviews</div><div class="card-body">
     <?php foreach ($mine as $f): ?><div class="border-bottom pb-3 mb-3 <?= $focusReviewed && (int)$f['booking_id'] === $focus ? 'review-highlight' : '' ?>" id="review-<?= (int)$f['booking_id'] ?>"><div class="d-flex justify-content-between"><strong><?= e($f['name']) ?></strong><?= status_badge($f['status']) ?></div><?= stars($f['rating']) ?><p class="mb-1 small"><?= nl2br(e($f['review'])) ?></p><small class="text-muted"><?= e($f['reference']) ?> &middot; <?= fmt_date($f['created_at']) ?></small></div><?php endforeach; ?>
     <?php if (!$mine): ?><p class="text-muted mb-0">No reviews yet.</p><?php endif; ?></div></div></div>
 </div>

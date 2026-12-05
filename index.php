@@ -26,6 +26,11 @@ restore_remembered_login();
 $route = trim((string)($_GET['route'] ?? ''), '/');
 $route = preg_replace('#[^a-zA-Z0-9/_\-]#', '', $route);
 
+// Time-based booking rules (page loads only, not API polls):
+//  - pending bookings whose start time has passed are rejected automatically (with a reason)
+//  - confirmed bookings whose end time has passed are completed automatically
+if (strpos($route, 'api/') !== 0) { auto_reject_expired_pending(); auto_complete_bookings(); }
+
 $M = APP_PATH . '/modules/';
 // pattern => [file, name of captured params]
 $routes = [

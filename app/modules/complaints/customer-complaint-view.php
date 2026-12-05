@@ -31,7 +31,7 @@ $page_title = 'Complaint ' . $c['reference']; $layout = 'customer';
 include APP_PATH . '/includes/header.php';
 page_head('Complaint ' . $c['reference'], $c['subject'], '<a class="btn btn-outline-royal" href="' . url('customer/complaints') . '">Back</a>');
 ?>
-<div class="card mb-3"><div class="card-body"><div class="d-flex justify-content-between"><span class="small text-muted"><?= ucfirst($c['category']) ?> &middot; <?= ucfirst($c['priority']) ?> priority &middot; <?= fmt_datetime($c['created_at']) ?></span><?= status_badge($c['status']) ?></div><p class="mt-2 mb-0"><?= nl2br(e($c['description'])) ?></p></div></div>
+<div class="card mb-3"><div class="card-body"><div class="d-flex justify-content-between"><span class="small text-muted"><?= ucfirst($c['category']) ?> &middot; <?= fmt_datetime($c['created_at']) ?></span><?= status_badge($c['status']) ?></div><p class="mt-2 mb-0"><?= nl2br(e($c['description'])) ?></p></div></div>
 <div class="card"><div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3"><div><h2 class="h5 mb-1">Talk to our support team</h2><p class="text-muted mb-0">Continue this discussion in your Messages chat.</p></div>
   <form method="post"><?= csrf_field() ?><input type="hidden" name="action" value="start_conversation"><button class="btn btn-royal" type="submit"><i class="bi bi-chat-dots me-1"></i><?= $chatConversation ? 'Open conversation' : 'Start conversation' ?></button></form></div></div>
 <?php include APP_PATH . '/includes/footer.php';
